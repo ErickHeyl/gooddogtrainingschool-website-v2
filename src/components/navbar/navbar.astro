@@ -1,0 +1,88 @@
+---
+import Container from "@components/container.astro";
+import Link from "@components/ui/link.astro";
+import Dropdown from "./dropdown.astro";
+import { Astronav, MenuItems, MenuIcon } from "astro-navbar";
+
+const menuitems = [
+  {
+    title: "Home",
+    path: "/",
+    children: undefined,
+  },
+  {
+    title: "Locations",
+    path: "/locations",
+    children: undefined,
+  },
+  {
+    title: "Group Classes",
+    path: "/group-classes",
+    children: undefined,
+  },
+  {
+    title: "Private Classes",
+    path: "/private-classes",
+    children: undefined,
+  },
+  {
+    title: "Rattlesnake Avoidance",
+    path: "/rattlesnake-avoidance",
+    children: undefined,
+  },
+  {
+    title: "Contact",
+    path: "/contact",
+    children: undefined,
+  },
+];
+---
+
+<Container>
+  <header class="flex flex-col lg:flex-row justify-between items-center my-8 py-4">
+    <Astronav>
+      <div class="flex w-full lg:w-auto items-center justify-between">
+        <a href="/" class="flex items-center gap-3">
+          <img src="/pictures/Logo color.png" alt="Good Dog Training School" class="h-12 w-auto" />
+          <span class="font-bold text-blue-900 uppercase tracking-widest text-lg hidden sm:inline">Good Dog Training School</span>
+        </a>
+        <div class="block lg:hidden">
+          <MenuIcon class="w-4 h-4 text-blue-900" />
+        </div>
+      </div>
+      <MenuItems class="hidden w-full lg:w-auto mt-2 lg:flex lg:mt-0">
+        <ul class="flex flex-col lg:flex-row lg:gap-8">
+          {
+            menuitems.map((item, index) => (
+              <>
+                {item.children && (
+                  <Dropdown
+                    title={item.title}
+                    children={item.children}
+                    lastItem={index === menuitems.length - 1}
+                  />
+                )}
+
+                {!item.children && (
+                  <li>
+                    <a
+                      href={item.path}
+                      class="flex lg:px-0 py-2 text-gray-700 hover:text-gray-900 transition uppercase text-sm tracking-wider font-light">
+                      {item.title}
+                    </a>
+                  </li>
+                )}
+              </>
+            ))
+          }
+        </ul>
+        <div class="lg:hidden flex items-center mt-3 gap-4">
+        </div>
+      </MenuItems>
+    </Astronav>
+    <div>
+      <div class="hidden lg:flex items-center gap-4">
+      </div>
+    </div>
+  </header>
+</Container>

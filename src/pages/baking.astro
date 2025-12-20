@@ -1,0 +1,172 @@
+---
+import Container from "@components/container.astro";
+import Sectionhead from "@components/sectionhead.astro";
+import Layout from "@layouts/Layout.astro";
+import { Icon } from "astro-icon/components";
+---
+
+<Layout title="Baking">
+  <Container>
+    <div class="py-16">
+      <div class="text-center mb-16">
+        <h1 class="font-light text-5xl text-gray-900 mb-4 tracking-tight">Baking</h1>
+        <p class="text-xl text-gray-600 font-light max-w-2xl mx-auto">Handcrafted treats made with love</p>
+      </div>
+
+      <div class="flex flex-col gap-12 mx-auto max-w-5xl">
+        <div class="text-center">
+          <h2 class="font-light text-3xl text-gray-900 mb-6">
+            Sweet Creations from the Heart
+          </h2>
+          <p class="text-lg leading-relaxed text-gray-600 mb-8 font-light max-w-3xl mx-auto">
+            Baking is my passion. Whether it's a show-stopping cake for a special occasion or simple cookies to brighten someone's day, I pour love and creativity into every creation. Using quality ingredients and time-tested recipes, I create treats that not only look beautiful but taste amazing too.
+          </p>
+        </div>
+
+        <div class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-sm p-12 my-8">
+          <h3 class="font-light text-3xl text-gray-900 mb-12 text-center">Specialties</h3>
+          
+          <div class="grid md:grid-cols-2 gap-8">
+            <div class="bg-white rounded-sm p-8 hover:shadow-md transition-shadow md:col-span-2">
+              <div class="flex items-center gap-3 mb-4">
+                <Icon name="mdi:cake" class="w-7 h-7 text-amber-400" />
+                <h4 class="font-light text-xl text-gray-900">Custom Cakes</h4>
+              </div>
+              <p class="text-gray-600 mb-4 font-light leading-relaxed">
+                From elegant wedding cakes to whimsical birthday creations, I design custom cakes that are both stunning and delicious. Every cake is tailored to your vision and theme.
+              </p>
+              <ul class="text-gray-600 text-sm space-y-1 ml-6 list-disc font-light">
+                <li>Birthday cakes</li>
+                <li>Wedding cakes</li>
+                <li>Anniversary cakes</li>
+                <li>Themed celebration cakes</li>
+              </ul>
+            </div>
+
+            <div class="bg-white rounded-sm p-8 hover:shadow-md transition-shadow">
+              <div class="flex items-center gap-3 mb-4">
+                <Icon name="mdi:cupcake" class="w-7 h-7 text-amber-400" />
+                <h4 class="font-light text-xl text-gray-900">Cupcakes & Mini Treats</h4>
+              </div>
+              <p class="text-gray-600 mb-4 font-light leading-relaxed">
+                Perfect for parties, events, or gifting! My cupcakes come in a variety of flavors and can be customized with beautiful decorations to match any theme.
+              </p>
+              <ul class="text-gray-600 text-sm space-y-1 ml-6 list-disc font-light">
+                <li>Classic flavors (vanilla, chocolate, red velvet)</li>
+                <li>Specialty flavors (lemon, salted caramel, cookies & cream)</li>
+                <li>Custom decorated cupcakes</li>
+                <li>Cake pops and mini desserts</li>
+              </ul>
+            </div>
+
+            <div class="bg-white rounded-sm p-8 hover:shadow-md transition-shadow">
+              <div class="flex items-center gap-3 mb-4">
+                <Icon name="mdi:cookie" class="w-7 h-7 text-amber-400" />
+                <h4 class="font-light text-xl text-gray-900">Cookies</h4>
+              </div>
+              <p class="text-gray-600 mb-4 font-light leading-relaxed">
+                Hand-decorated sugar cookies and classic favorites that are perfect for any occasion. Great for party favors, cookie platters, or sweet gifts.
+              </p>
+              <ul class="text-gray-600 text-sm space-y-1 ml-6 list-disc font-light">
+                <li>Decorated sugar cookies</li>
+                <li>Chocolate chip cookies</li>
+                <li>Seasonal cookie assortments</li>
+                <li>Custom cookie designs</li>
+              </ul>
+            </div>
+
+
+          </div>
+        </div>
+
+        <div class="my-16">
+          <h3 class="font-light text-3xl text-gray-900 mb-8 text-center">Gallery</h3>
+          <p class="text-lg text-gray-600 font-light mb-12 text-center max-w-2xl mx-auto">
+            Take a peek at some of my recent creations
+          </p>
+          
+          <div class="grid md:grid-cols-3 gap-6">
+            <div class="group relative overflow-hidden rounded-lg aspect-square">
+              <img 
+                src="/pictures/baking/cake1.JPG" 
+                alt="Custom cake creation" 
+                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                <p class="text-white font-light">Custom Cake</p>
+              </div>
+            </div>
+            
+            <div class="group relative overflow-hidden rounded-lg aspect-square">
+              <img 
+                src="/pictures/baking/cake3.PNG" 
+                alt="Custom cake creation" 
+                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                <p class="text-white font-light">Custom Cake</p>
+              </div>
+            </div>
+            
+            <div class="group relative overflow-hidden rounded-lg aspect-square">
+              <img 
+                src="/pictures/baking/cake2.jpeg" 
+                alt="Custom cake creation" 
+                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                <p class="text-white font-light">Custom Cake</p>
+              </div>
+            </div>
+            
+            <div class="group relative overflow-hidden rounded-lg aspect-square">
+              <img 
+                src="/pictures/baking/Cookie1.jpeg" 
+                alt="Decorated cookies" 
+                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                <p class="text-white font-light">Cookies</p>
+              </div>
+            </div>
+            
+            <div class="group relative overflow-hidden rounded-lg aspect-square">
+              <img 
+                src="/pictures/baking/treat1.JPG" 
+                alt="Mini treats" 
+                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                <p class="text-white font-light">Mini Treats</p>
+              </div>
+            </div>
+            
+            <div class="group relative overflow-hidden rounded-lg aspect-square">
+              <img 
+                src="/pictures/baking/Cookie2.JPG" 
+                alt="Decorated cookies" 
+                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                <p class="text-white font-light">Cookies</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-pink-50 to-purple-50 rounded-sm p-12 my-8 text-center">
+          <h3 class="font-light text-3xl text-gray-900 mb-4">Ready to Order?</h3>
+          <p class="text-gray-600 mb-8 font-light max-w-2xl mx-auto">
+            Let's create something delicious together! Contact me to discuss your custom order or ask about available treats.
+          </p>
+          <a 
+            href="/contact"
+            class="inline-block px-10 py-4 bg-gradient-to-r from-rose-300 to-amber-200 text-gray-800 hover:from-rose-400 hover:to-amber-300 hover:text-white transition font-light uppercase tracking-wider text-sm"
+          >
+            Place an Order
+          </a>
+        </div>
+      </div>
+    </div>
+  </Container>
+</Layout>

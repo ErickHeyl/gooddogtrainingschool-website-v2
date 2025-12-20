@@ -1,0 +1,173 @@
+---
+import Layout from "@layouts/Layout.astro";
+import Container from "@components/container.astro";
+import { Icon } from "astro-icon/components";
+
+const services = [
+  { 
+    title: "Group Classes", 
+    description: "Join our group training sessions and learn alongside other dog owners in a fun, supportive environment.",
+    icon: "mdi:dog",
+    href: "/group-classes",
+    color: "from-blue-500 to-blue-600"
+  },
+  { 
+    title: "Private Classes", 
+    description: "Get personalized one-on-one training tailored to your dog's specific needs and behavior challenges.",
+    icon: "mdi:paw",
+    href: "/private-classes",
+    color: "from-sky-500 to-sky-600"
+  },
+  { 
+    title: "Rattlesnake Avoidance", 
+    description: "Protect your dog with our specialized rattlesnake avoidance training using positive reinforcement methods.",
+    icon: "mdi:alert-decagram",
+    href: "/rattlesnake-avoidance",
+    color: "from-blue-600 to-cyan-600"
+  },
+];
+---
+
+<Layout title="Good Dog Training School - San Diego Dog Training & Rattlesnake Avoidance">
+  <Container>
+    {/* Hero Section */}
+    <section class="min-h-[80vh] flex flex-col items-center justify-center bg-gradient-to-br from-blue-50 via-sky-50 to-cyan-50 py-20 -mt-8">
+      <div class="text-center max-w-4xl mx-auto px-4">
+        <div class="mb-8">
+          <div class="inline-block bg-white/80 backdrop-blur-sm rounded-full px-6 py-2 mb-6">
+            <p class="text-sm text-gray-600 font-light uppercase tracking-widest">San Diego, California</p>
+          </div>
+        </div>
+        <div class="mb-6 flex justify-center">
+          <img src="/pictures/Logo color.png" alt="Good Dog Training School Logo" class="h-32 w-auto" />
+        </div>
+        <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 text-blue-900 tracking-tight">
+          Good Dog Training School
+        </h1>
+        <p class="text-xl md:text-2xl mb-6 text-gray-700 font-light max-w-2xl mx-auto leading-relaxed">
+          San Diego's Premier Dog Training & Rattlesnake Avoidance
+        </p>
+        <p class="text-lg mb-12 text-gray-600 italic">
+          Changing the Dog World, One Owner at a Time
+        </p>
+        <div class="flex flex-wrap gap-4 justify-center">
+          <a href="/contact" class="group px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 transition-all font-medium uppercase tracking-wider text-sm flex items-center gap-2 rounded-lg shadow-lg">
+            Contact Us
+            <Icon name="mdi:arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </a>
+          <a href="/group-classes" class="px-8 py-4 border-2 border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white transition-all font-medium uppercase tracking-wider text-sm rounded-lg">
+            View Classes
+          </a>
+        </div>
+      </div>
+    </section>
+
+    {/* Services Section */}
+    <section class="py-24 bg-gray-50">
+      <div class="max-w-6xl mx-auto px-4">
+        <div class="text-center mb-16">
+          <h2 class="font-bold text-4xl md:text-5xl text-blue-900 mb-4 tracking-tight">Our Services</h2>
+          <p class="text-lg text-gray-600 max-w-2xl mx-auto">Positive training methods for a better-behaved family dog</p>
+        </div>
+        
+        <div class="grid md:grid-cols-3 gap-8">
+          {services.map(service => (
+            <a href={service.href} class="group relative overflow-hidden rounded-lg bg-white border-t-4 border-blue-600 p-8 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+              <div class="relative z-10">
+                <div class="bg-gradient-to-br {service.color} rounded-full w-16 h-16 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform shadow-lg">
+                  <Icon name={service.icon} class="w-8 h-8 text-white" />
+                </div>
+                <h3 class="text-2xl font-bold text-blue-900 mb-3">{service.title}</h3>
+                <p class="text-gray-600 leading-relaxed mb-4">{service.description}</p>
+                <span class="text-blue-600 font-semibold group-hover:text-blue-800">Learn More →</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {/* Philosophy Section */}
+    <section class="py-24 bg-white">
+      <div class="max-w-6xl mx-auto px-4">
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+          <div>
+            <h2 class="font-bold text-4xl md:text-5xl text-blue-900 mb-6 tracking-tight">Our Philosophy</h2>
+            
+            <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+              Good Dog Training School is a canine training organization based on the philosophy of positive training 
+              methods and having fun with your dog. Founded by Bob Burkhardt, this philosophy was developed during 
+              Bob's 25 years of experience. Purchased in 2008 by Lynne Moore, Good Dog Training School continues to 
+              promote this philosophy.
+            </p>
+            <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+              Our mission is to train the family dog by educating the family. By modifying the behavior of both 
+              family and dog we can reduce behaviors such as fear, separation anxiety, jumping, not accepting a 
+              leash, lunging at other dogs and people, digging, excessive barking, and resource guarding of food and toys.
+            </p>
+            
+            <div class="bg-blue-50 p-6 rounded-lg mt-8">
+              <h3 class="text-2xl font-bold text-blue-900 mb-4">Your Results</h3>
+              <p class="text-lg text-gray-700 leading-relaxed">
+                After our training your dog becomes a more integrated part of your family, which now behaves more like 
+                a pack. Your dog learns to be an exemplary pack member willing to follow, not be afraid, not be anxious 
+                over separation, not jump up all the time, accept a leash, not lunge at other dogs or people, quit 
+                digging or barking excessively, and not guard food or toys.
+              </p>
+            </div>
+          </div>
+          
+          <div class="grid grid-cols-2 gap-4">
+            <img 
+              src="/pictures/classWithLOGO.JPG" 
+              alt="Group training class" 
+              class="rounded-lg shadow-lg object-cover h-64 w-full"
+            />
+            <img 
+              src="/pictures/GoodDog_01.jpg" 
+              alt="Dog training" 
+              class="rounded-lg shadow-lg object-cover h-64 w-full"
+            />
+            <img 
+              src="/pictures/GoodDog_06.jpg" 
+              alt="Happy trained dog" 
+              class="rounded-lg shadow-lg object-contain h-64 w-full bg-gray-100"
+            />
+            <img 
+              src="/pictures/GoodDog_08.jpg" 
+              alt="Dog training session" 
+              class="rounded-lg shadow-lg object-cover h-64 w-full"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* CTA Section */}
+    <section class="py-24 bg-gradient-to-br from-blue-600 to-cyan-600">
+      <div class="max-w-4xl mx-auto px-4 text-center">
+        <h2 class="font-bold text-4xl md:text-5xl text-white mb-6 tracking-tight">Ready to Get Started?</h2>
+        <p class="text-xl text-blue-50 mb-10 max-w-2xl mx-auto leading-relaxed">
+          Contact us today to schedule your dog's training and start the journey to a better-behaved, 
+          happier family member!
+        </p>
+        <div class="flex flex-wrap gap-4 justify-center">
+          <a 
+            href="tel:858-735-8318" 
+            class="inline-flex items-center gap-2 px-10 py-5 bg-white text-blue-700 hover:bg-gray-100 transition-all font-bold uppercase tracking-wider text-sm group rounded-lg shadow-lg"
+          >
+            <Icon name="mdi:phone" class="w-5 h-5" />
+            Call: 858.735.8318
+          </a>
+          <a 
+            href="/contact" 
+            class="inline-flex items-center gap-2 px-10 py-5 border-2 border-white text-white hover:bg-white hover:text-blue-700 transition-all font-bold uppercase tracking-wider text-sm group rounded-lg"
+          >
+            Contact Us
+            <Icon name="mdi:arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+          </a>
+        </div>
+      </div>
+    </section>
+  </Container>
+</Layout>
