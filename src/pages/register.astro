@@ -1,0 +1,735 @@
+---
+import Layout from "@layouts/Layout.astro";
+import Container from "@components/container.astro";
+---
+
+<Layout 
+  title="Rattlesnake Avoidance Training - Registration"
+  description="Register for 2026 Rattlesnake Avoidance Training clinics in San Diego. Choose your date, time, and location."
+>
+  <Container>
+    <section class="py-16">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12">
+          <h1 class="text-4xl md:text-5xl font-bold text-blue-900 mb-4">
+            Rattlesnake Avoidance Training Registration
+          </h1>
+          <p class="text-xl text-gray-600 mb-6">
+            Select your preferred date, location, and time slot for 2026 training
+          </p>
+          
+          <!-- Rattlesnake Warning Images -->
+          <div class="grid md:grid-cols-2 gap-6 mb-8 max-w-3xl mx-auto">
+            <div class="rounded-lg overflow-hidden shadow-xl">
+              <img 
+                src="/pictures/scaryRattlesnake.jpg" 
+                alt="Rattlesnake - protect your dog with our training" 
+                class="w-full h-64 object-cover"
+              />
+            </div>
+            <div class="rounded-lg overflow-hidden shadow-xl">
+              <img 
+                src="/pictures/rattle1.jpg" 
+                alt="Rattlesnake avoidance training saves lives" 
+                class="w-full h-64 object-cover"
+              />
+            </div>
+          </div>
+
+          <div class="bg-red-50 border-l-4 border-red-600 p-4 inline-block text-left max-w-2xl mb-6">
+            <p class="text-sm text-gray-800">
+              <strong class="text-red-700">⚠️ Protect Your Dog:</strong> Rattlesnake encounters are common in San Diego County. 
+              Our training teaches your dog to recognize and avoid these dangerous snakes.
+            </p>
+          </div>
+
+          <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 inline-block text-left max-w-2xl">
+            <p class="text-sm text-gray-700">
+              <strong>Important:</strong> After selecting a time slot and submitting your information, 
+              you will need to complete payment via Venmo (Lynne-Moore-16) or PayPal to confirm your registration.
+            </p>
+          </div>
+        </div>
+
+        <!-- Date Selection Grid -->
+        <div id="date-selection" class="mb-12">
+          <h2 class="text-2xl font-bold text-blue-900 mb-6">Step 1: Select Your Date & Location</h2>
+          <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4" id="date-grid">
+            <!-- Dates will be populated by JavaScript -->
+          </div>
+        </div>
+
+        <!-- Time Slot Selection -->
+        <div id="time-slot-section" class="mb-12 hidden">
+          <h2 class="text-2xl font-bold text-blue-900 mb-4">Step 2: Select Your Time Slot</h2>
+          <div class="bg-blue-50 p-6 rounded-lg mb-6">
+            <p class="text-lg font-semibold text-blue-900" id="selected-date-display"></p>
+            <button onclick="resetSelection()" class="text-sm text-blue-600 hover:text-blue-800 underline mt-2">
+              Change Date
+            </button>
+          </div>
+          <div class="max-w-2xl mx-auto space-y-0" id="time-slots-grid">
+            <!-- Time slots will be populated by JavaScript -->
+            <!-- Registration form will be inserted inline after clicked slot -->
+          </div>
+        </div>
+
+        <!-- Success Message -->
+        <div id="success-message" class="hidden">
+          <div class="max-w-2xl mx-auto bg-green-50 border-2 border-green-500 rounded-lg p-8 text-center">
+            <div class="text-6xl mb-4">✓</div>
+            <h2 class="text-3xl font-bold text-green-900 mb-4">Registration Submitted!</h2>
+            <div class="bg-white p-6 rounded-lg mb-6 text-left">
+              <h3 class="font-semibold text-gray-900 mb-3">Your Booking Details:</h3>
+              <div id="confirmation-details" class="space-y-2 text-gray-700"></div>
+            </div>
+            <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6 text-left">
+              <h3 class="font-semibold text-yellow-900 mb-2">Important - Complete Payment:</h3>
+              <p class="text-sm text-gray-700 mb-3">
+                Your registration is not complete until payment is received. Please pay now:
+              </p>
+              <div class="space-y-2 text-sm">
+                <p><strong>VENMO:</strong> Lynne-Moore-16</p>
+                <p><strong>PayPal:</strong> (Check email for payment link)</p>
+              </div>
+            </div>
+            <p class="text-gray-600 mb-4">
+              A confirmation email has been sent to your email address with payment instructions.
+            </p>
+            <button
+              onclick="location.reload()"
+              class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors"
+            >
+              Register Another Dog
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </Container>
+</Layout>
+
+<style>
+  @keyframes pendingPulse {
+    0%, 100% { 
+      opacity: 1; 
+      transform: scale(1);
+      box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4);
+    }
+    50% { 
+      opacity: 0.7; 
+      transform: scale(1.15);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    }
+  }
+  
+  .pending-slot {
+    animation: pendingPulse 1.2s ease-in-out infinite !important;
+    display: inline-block !important;
+  }
+</style>
+
+<script>
+  // 2026 Training Dates and Locations
+  const trainingDates = [
+    { date: '2026-03-22', displayDate: 'March 22, 2026', location: 'Ramona', day: 'Sunday' },
+    { date: '2026-04-19', displayDate: 'April 19, 2026', location: 'Poway', day: 'Sunday' },
+    { date: '2026-05-17', displayDate: 'May 17, 2026', location: 'Ramona', day: 'Sunday' },
+    { date: '2026-06-14', displayDate: 'June 14, 2026', location: 'Poway', day: 'Sunday' },
+    { date: '2026-06-28', displayDate: 'June 28, 2026', location: 'Ramona', day: 'Sunday' },
+    { date: '2026-07-19', displayDate: 'July 19, 2026', location: 'Ramona', day: 'Sunday' },
+    { date: '2026-08-16', displayDate: 'August 16, 2026', location: 'Ramona', day: 'Sunday' },
+    { date: '2026-09-13', displayDate: 'September 13, 2026', location: 'Ramona', day: 'Sunday' },
+  ];
+
+  // Time slots for each date (typically 30-minute sessions)
+  const timeSlots = [
+    { time: '8:00 AM', value: '08:00' },
+    { time: '8:30 AM', value: '08:30' },
+    { time: '9:00 AM', value: '09:00' },
+    { time: '9:30 AM', value: '09:30' },
+    { time: '10:00 AM', value: '10:00' },
+    { time: '10:30 AM', value: '10:30' },
+    { time: '11:00 AM', value: '11:00' },
+    { time: '11:30 AM', value: '11:30' },
+    { time: '12:00 PM', value: '12:00' },
+    { time: '12:30 PM', value: '12:30' },
+    { time: '1:00 PM', value: '13:00' },
+    { time: '1:30 PM', value: '13:30' },
+    { time: '2:00 PM', value: '14:00' },
+    { time: '2:30 PM', value: '14:30' },
+    { time: '3:00 PM', value: '15:00' },
+  ];
+
+  // Simulated bookings (in production, this would come from a database)
+  // Structure: bookings[date][timeValue] = [array of registrations]
+  let bookings = {
+    '2026-03-22': {
+      '08:00': [
+        { ownerName: 'John Smith', dogName: 'Max', email: 'john@example.com', phone: '858-123-4567', numDogs: '1' },
+        { ownerName: 'Jane Doe', dogName: 'Bella', email: 'jane@example.com', phone: '858-234-5678', numDogs: '1' }
+      ],
+      '09:00': [
+        { ownerName: 'Mike Johnson', dogName: 'Charlie', email: 'mike@example.com', phone: '858-345-6789', numDogs: '1' },
+        { ownerName: 'Sarah Williams', dogName: 'Luna', email: 'sarah@example.com', phone: '858-456-7890', numDogs: '1' },
+        { ownerName: 'Tom Brown', dogName: 'Rocky', email: 'tom@example.com', phone: '858-567-8901', numDogs: '1' },
+        { ownerName: 'Lisa Davis', dogName: 'Daisy', email: 'lisa@example.com', phone: '858-678-9012', numDogs: '1' }
+      ],
+      '10:30': [
+        { ownerName: 'David Wilson', dogName: 'Cooper', email: 'david@example.com', phone: '858-789-0123', numDogs: '1' }
+      ],
+      '12:00': [
+        { ownerName: 'Emma Martinez', dogName: 'Buddy', email: 'emma@example.com', phone: '858-890-1234', numDogs: '1' },
+        { ownerName: 'Chris Anderson', dogName: 'Zeus', email: 'chris@example.com', phone: '858-901-2345', numDogs: '1' },
+        { ownerName: 'Amy Taylor', dogName: 'Sadie', email: 'amy@example.com', phone: '858-012-3456', numDogs: '1' },
+        { ownerName: 'Kevin Lee', dogName: 'Bear', email: 'kevin@example.com', phone: '858-123-0987', numDogs: '1' },
+        { ownerName: 'Rachel White', dogName: 'Molly', email: 'rachel@example.com', phone: '858-234-0987', numDogs: '1' }
+      ],
+      '14:00': [
+        { ownerName: 'Steve Harris', dogName: 'Duke', email: 'steve@example.com', phone: '858-345-0987', numDogs: '1' },
+        { ownerName: 'Nicole Clark', dogName: 'Bailey', email: 'nicole@example.com', phone: '858-456-0987', numDogs: '1' },
+        { ownerName: 'Brian Lewis', dogName: 'Scout', email: 'brian@example.com', phone: '858-567-0987', numDogs: '1' }
+      ]
+    }
+  };
+
+  // Maximum slots per time window
+  const MAX_SLOTS_PER_TIME = 5;
+
+  // Selected booking details
+  let selectedBooking = {
+    date: null,
+    location: null,
+    displayDate: null,
+    time: null,
+    timeDisplay: null,
+  };
+
+  // Track currently open slot
+  let currentlyOpenSlot = null;
+  
+  // Track pending dog count for visual preview
+  let pendingDogCount = 1;
+
+  // Initialize the page
+  function init() {
+    renderDateGrid();
+  }
+
+  // Render the date selection grid
+  function renderDateGrid() {
+    const dateGrid = document.getElementById('date-grid');
+    dateGrid.innerHTML = '';
+
+    trainingDates.forEach((dateInfo) => {
+      const availableSlots = getAvailableSlots(dateInfo.date);
+      const totalSlots = timeSlots.length;
+      const bookedSlots = totalSlots - availableSlots;
+
+      const dateCard = document.createElement('div');
+      dateCard.className = 'bg-white p-6 rounded-lg shadow-md border-2 border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition-all transform hover:scale-105';
+      dateCard.style.cursor = 'pointer';
+      dateCard.onclick = () => selectDate(dateInfo);
+
+      const availabilityClass = availableSlots > 5 ? 'text-green-600' : availableSlots > 0 ? 'text-yellow-600' : 'text-red-600';
+
+      dateCard.innerHTML = `
+        <div class="text-center">
+          <div class="text-3xl font-bold text-blue-900 mb-2">
+            ${dateInfo.displayDate.split(',')[0].split(' ')[1]}
+          </div>
+          <div class="text-sm text-gray-600 mb-1">
+            ${dateInfo.displayDate.split(',')[0].split(' ')[0]}
+          </div>
+          <div class="text-lg font-semibold text-blue-700 mb-3">
+            ${dateInfo.location}
+          </div>
+          <div class="pt-3 border-t border-gray-200">
+            <div class="${availabilityClass} font-semibold text-sm">
+              ${availableSlots} / ${totalSlots} slots available
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (availableSlots === 0) {
+        dateCard.classList.add('opacity-50');
+        dateCard.classList.remove('hover:bg-blue-50', 'hover:scale-105', 'hover:border-blue-500');
+        dateCard.style.cursor = 'not-allowed';
+        dateCard.onclick = null;
+      }
+
+      dateGrid.appendChild(dateCard);
+    });
+  }
+
+  // Get available slots for a date
+  function getAvailableSlots(date) {
+    const dateBookings = bookings[date] || {};
+    return timeSlots.filter(slot => {
+      const slotBookings = dateBookings[slot.value] || [];
+      return slotBookings.length < MAX_SLOTS_PER_TIME;
+    }).length;
+  }
+
+  // Get number of filled spots for a specific time slot
+  function getFilledSpots(date, timeValue) {
+    const dateBookings = bookings[date] || {};
+    const slotBookings = dateBookings[timeValue] || [];
+    return slotBookings.length;
+  }
+
+  // Select a date and show time slots
+  function selectDate(dateInfo) {
+    selectedBooking.date = dateInfo.date;
+    selectedBooking.location = dateInfo.location;
+    selectedBooking.displayDate = dateInfo.displayDate;
+
+    document.getElementById('selected-date-display').textContent = 
+      `${dateInfo.displayDate} - ${dateInfo.location}`;
+
+    renderTimeSlots(dateInfo.date);
+
+    document.getElementById('date-selection').classList.add('hidden');
+    document.getElementById('time-slot-section').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Render time slots for selected date
+  function renderTimeSlots(date) {
+    const timeSlotsGrid = document.getElementById('time-slots-grid');
+    timeSlotsGrid.innerHTML = '';
+
+    const dateBookings = bookings[date] || {};
+
+    timeSlots.forEach((slot, index) => {
+      const filledSpots = getFilledSpots(date, slot.value);
+      const availableSpots = MAX_SLOTS_PER_TIME - filledSpots;
+      const isFullyBooked = filledSpots >= MAX_SLOTS_PER_TIME;
+      const isEven = index % 2 === 0;
+      
+      const slotCard = document.createElement('div');
+      slotCard.className = `p-6 border-b border-gray-200 transition-all ${
+        isFullyBooked 
+          ? `${isEven ? 'bg-gray-100' : 'bg-gray-50'} opacity-60` 
+          : `${isEven ? 'bg-blue-50' : 'bg-white'} hover:bg-blue-200`
+      }`;
+      slotCard.setAttribute('data-slot-id', slot.value);
+
+      if (!isFullyBooked) {
+        slotCard.style.cursor = 'pointer';
+        slotCard.onclick = () => selectTimeSlot(slot, slotCard);
+      } else {
+        slotCard.style.cursor = 'not-allowed';
+      }
+
+      // Determine status color
+      let statusClass, statusText;
+      if (isFullyBooked) {
+        statusClass = 'bg-red-100 text-red-700';
+        statusText = '✗ Full';
+      } else if (availableSpots <= 2) {
+        statusClass = 'bg-yellow-100 text-yellow-700';
+        statusText = `${availableSpots} spot${availableSpots !== 1 ? 's' : ''} left`;
+      } else {
+        statusClass = 'bg-green-100 text-green-700';
+        statusText = `${availableSpots} spots available`;
+      }
+
+      // Create visual dots for filled/available spots
+      const dotsHtml = Array.from({length: MAX_SLOTS_PER_TIME}, (_, i) => {
+        const isFilled = i < filledSpots;
+        const isPending = !isFilled && currentlyOpenSlot === slot.value && i < (filledSpots + pendingDogCount);
+        
+        if (isFilled) {
+          return `<span class="inline-block w-3 h-3 rounded-full bg-blue-600 mx-0.5"></span>`;
+        } else if (isPending) {
+          return `<span class="inline-block w-3 h-3 rounded-full border-2 border-blue-600 bg-white mx-0.5 pending-slot"></span>`;
+        } else {
+          return `<span class="inline-block w-3 h-3 rounded-full bg-gray-300 mx-0.5"></span>`;
+        }
+      }).join('');
+
+      slotCard.innerHTML = `
+        <div class="flex justify-between items-center mb-2">
+          <div class="text-2xl font-bold ${isFullyBooked ? 'text-gray-500' : 'text-blue-900'}">
+            ${slot.time}
+          </div>
+          <div class="text-sm px-4 py-2 rounded-full font-semibold ${statusClass}">
+            ${statusText}
+          </div>
+        </div>
+        <div class="flex items-center justify-between mt-3" data-slot-dots-row>
+          <div class="flex items-center" data-slot-circles>
+            ${dotsHtml}
+          </div>
+          <div class="text-xs text-gray-600 font-medium">
+            ${filledSpots}/${MAX_SLOTS_PER_TIME} filled
+          </div>
+        </div>
+      `;
+
+      timeSlotsGrid.appendChild(slotCard);
+    });
+  }
+
+  // Select a time slot and show registration form
+  function selectTimeSlot(slot, slotElement) {
+    // If clicking the same slot that's already open, close it
+    if (currentlyOpenSlot === slot.value) {
+      closeRegistrationForm();
+      currentlyOpenSlot = null;
+      pendingDogCount = 1;
+      return;
+    }
+
+    selectedBooking.time = slot.value;
+    selectedBooking.timeDisplay = slot.time;
+    currentlyOpenSlot = slot.value;
+    pendingDogCount = 1; // Reset to 1 dog when opening new slot
+
+    // Update the dots to show the pending dog immediately
+    updateTimeSlotDots(slot.value);
+
+    // Remove any existing registration form
+    const existingForm = document.getElementById('inline-registration-form');
+    if (existingForm) {
+      existingForm.remove();
+    }
+
+    // Create the registration form HTML
+    const filledSpots = getFilledSpots(selectedBooking.date, slot.value);
+    const availableSpots = MAX_SLOTS_PER_TIME - filledSpots;
+    
+    // Create dots HTML for the form
+    const formDotsHtml = Array.from({length: MAX_SLOTS_PER_TIME}, (_, i) => {
+      const isFilled = i < filledSpots;
+      const isPending = !isFilled && i < (filledSpots + 1); // Start with 1 pending
+      
+      if (isFilled) {
+        return `<span class="inline-block w-3 h-3 rounded-full bg-blue-600 mx-0.5"></span>`;
+      } else if (isPending) {
+        return `<span class="inline-block w-3 h-3 rounded-full border-2 border-blue-600 bg-white mx-0.5"></span>`;
+      } else {
+        return `<span class="inline-block w-3 h-3 rounded-full bg-gray-300 mx-0.5"></span>`;
+      }
+    }).join('');
+    
+    // Generate dropdown options dynamically based on available slots
+    const dogCountOptions = Array.from({length: availableSpots}, (_, i) => {
+      const count = i + 1;
+      const dogText = count === 1 ? 'Dog' : 'Dogs';
+      return `<option value="${count}">${count} ${dogText}</option>`;
+    }).join('');
+    
+    const formHTML = `
+      <div id="inline-registration-form" class="overflow-hidden transition-all duration-500 ease-in-out" style="max-height: 0; opacity: 0;">
+        <div class="bg-gradient-to-r from-blue-50 to-green-50 p-1">
+          <div class="bg-white p-8 shadow-lg border-l-4 border-green-600">
+            <div class="bg-green-50 p-4 rounded-lg mb-6">
+              <p class="text-sm text-gray-700 mb-2">
+                <strong>Selected Time Slot:</strong>
+              </p>
+              <p class="text-lg font-semibold text-green-900">${selectedBooking.displayDate} at ${selectedBooking.timeDisplay} - ${selectedBooking.location}</p>
+              <button type="button" onclick="closeRegistrationForm()" class="text-sm text-blue-600 hover:text-blue-800 underline mt-2">
+                ← Change Time Slot
+              </button>
+            </div>
+
+            <h3 class="text-xl font-bold text-blue-900 mb-6">Complete Your Registration</h3>
+
+            <form id="registration-form" class="space-y-6">
+              <div>
+                <label for="owner-name" class="block text-sm font-semibold text-gray-700 mb-2">
+                  Your Name <span class="text-red-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="owner-name"
+                  name="owner-name"
+                  required
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="John Doe"
+                />
+              </div>
+
+              <div>
+                <label for="dog-name" class="block text-sm font-semibold text-gray-700 mb-2">
+                  Dog's Name <span class="text-red-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="dog-name"
+                  name="dog-name"
+                  required
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="Buddy"
+                />
+              </div>
+
+              <div>
+                <label for="email" class="block text-sm font-semibold text-gray-700 mb-2">
+                  Email Address <span class="text-red-600">*</span>
+                </label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  required
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="john.doe@example.com"
+                />
+              </div>
+
+              <div>
+                <label for="phone" class="block text-sm font-semibold text-gray-700 mb-2">
+                  Phone Number <span class="text-red-600">*</span>
+                </label>
+                <input
+                  type="tel"
+                  id="phone"
+                  name="phone"
+                  required
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="858-123-4567 or (858) 123-4567"
+                />
+                <p class="text-sm text-gray-500 mt-1">Any format accepted</p>
+              </div>
+
+              <div>
+                <label for="num-dogs" class="block text-sm font-semibold text-gray-700 mb-2">
+                  Number of Dogs <span class="text-red-600">*</span>
+                </label>
+                <select
+                  id="num-dogs"
+                  name="num-dogs"
+                  required
+                  onchange="updateDogCount(this.value)"
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+                  ${dogCountOptions}
+                </select>
+                <div id="slots-warning" class="hidden mt-2 p-3 bg-red-50 border-l-4 border-red-500 rounded">
+                  <p class="text-sm text-red-700 font-semibold">⚠️ Not enough slots available for this many dogs!</p>
+                  <p class="text-xs text-red-600 mt-1">Please select fewer dogs or choose a different time slot.</p>
+                </div>
+                <p class="text-xs text-gray-500 mt-2">Each dog requires one slot in the time window</p>
+              </div>
+
+              <div>
+                <label for="notes" class="block text-sm font-semibold text-gray-700 mb-2">
+                  Additional Notes (Optional)
+                </label>
+                <textarea
+                  id="notes"
+                  name="notes"
+                  rows="3"
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="Any special requirements or questions..."
+                ></textarea>
+              </div>
+
+              <div class="bg-gray-50 p-4 rounded-lg">
+                <h3 class="font-semibold text-gray-900 mb-2">Next Steps:</h3>
+                <ol class="list-decimal list-inside text-sm text-gray-700 space-y-1">
+                  <li>Submit this form to reserve your time slot</li>
+                  <li>Complete payment via Venmo (Lynne-Moore-16) or PayPal</li>
+                  <li>You will receive a confirmation email</li>
+                </ol>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-lg transition-colors text-lg"
+              >
+                Reserve My Time Slot
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Insert the form right after the clicked slot
+    slotElement.insertAdjacentHTML('afterend', formHTML);
+
+    // Get the newly inserted form and animate it
+    const formContainer = document.getElementById('inline-registration-form');
+    
+    // Trigger animation after a tiny delay to ensure the element is rendered
+    setTimeout(() => {
+      formContainer.style.maxHeight = '2000px';
+      formContainer.style.opacity = '1';
+      
+      // Scroll to show the form
+      setTimeout(() => {
+        formContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 100);
+    }, 10);
+
+    // Re-attach form submission handler
+    setupFormHandler();
+    
+    // Set up dog count change handler
+    setupDogCountHandler();
+  }
+
+  // Update dog count and validate availability
+  function updateDogCount(count) {
+    pendingDogCount = parseInt(count);
+    
+    // Get available slots for current time slot
+    const filledSpots = getFilledSpots(selectedBooking.date, selectedBooking.time);
+    const availableSpots = MAX_SLOTS_PER_TIME - filledSpots;
+    
+    const submitButton = document.querySelector('#inline-registration-form button[type="submit"]');
+    const warningDiv = document.getElementById('slots-warning');
+    
+    if (pendingDogCount > availableSpots) {
+      // Not enough slots - show warning and disable submit
+      warningDiv.classList.remove('hidden');
+      submitButton.disabled = true;
+      submitButton.classList.add('opacity-50', 'cursor-not-allowed');
+    } else {
+      // Enough slots - hide warning and enable submit
+      warningDiv.classList.add('hidden');
+      submitButton.disabled = false;
+      submitButton.classList.remove('opacity-50', 'cursor-not-allowed');
+    }
+    
+    // Update the dots in the timeslot view
+    updateTimeSlotDots(selectedBooking.time);
+  }
+  
+  // Update dots for a specific time slot without re-rendering everything
+  function updateTimeSlotDots(timeValue) {
+    const slotElement = document.querySelector(`[data-slot-id="${timeValue}"]`);
+    if (!slotElement) return;
+    
+    const filledSpots = getFilledSpots(selectedBooking.date, timeValue);
+    
+    // Create updated dots HTML
+    const dotsHtml = Array.from({length: MAX_SLOTS_PER_TIME}, (_, i) => {
+      const isFilled = i < filledSpots;
+      const isPending = !isFilled && currentlyOpenSlot === timeValue && i < (filledSpots + pendingDogCount);
+      
+      if (isFilled) {
+        return `<span class="inline-block w-3 h-3 rounded-full bg-blue-600 mx-0.5"></span>`;
+      } else if (isPending) {
+        return `<span class="inline-block w-3 h-3 rounded-full border-2 border-blue-600 bg-white mx-0.5 pending-slot"></span>`;
+      } else {
+        return `<span class="inline-block w-3 h-3 rounded-full bg-gray-300 mx-0.5"></span>`;
+      }
+    }).join('');
+    
+    // Find and update just the dots container in this slot
+    const dotsContainer = slotElement.querySelector('[data-slot-circles]');
+    if (dotsContainer) {
+      dotsContainer.innerHTML = dotsHtml;
+    }
+  }
+
+  // Setup dog count change handler
+  function setupDogCountHandler() {
+    // Make updateDogCount available globally
+    window.updateDogCount = updateDogCount;
+  }
+
+  // Close registration form
+  function closeRegistrationForm() {
+    const formContainer = document.getElementById('inline-registration-form');
+    if (formContainer) {
+      formContainer.style.maxHeight = '0';
+      formContainer.style.opacity = '0';
+      
+      // Remove the form after animation completes
+      setTimeout(() => {
+        formContainer.remove();
+      }, 500);
+    }
+    currentlyOpenSlot = null;
+    pendingDogCount = 1;
+    
+    // Re-render time slots to clear pending dots
+    if (selectedBooking.date) {
+      renderTimeSlots(selectedBooking.date);
+    }
+  }
+
+  // Reset to date selection
+  function resetSelection() {
+    selectedBooking = { date: null, location: null, displayDate: null, time: null, timeDisplay: null };
+    document.getElementById('time-slot-section').classList.add('hidden');
+    document.getElementById('date-selection').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Reset to time slot selection
+  function resetToTimeSlots() {
+    closeRegistrationForm();
+  }
+
+  // Setup form submission handler
+  function setupFormHandler() {
+    const form = document.getElementById('registration-form');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = {
+        ownerName: document.getElementById('owner-name').value,
+        dogName: document.getElementById('dog-name').value,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value,
+        numDogs: document.getElementById('num-dogs').value,
+        notes: document.getElementById('notes').value,
+        ...selectedBooking
+      };
+
+      // In production, this would send to an API endpoint
+      console.log('Registration submitted:', formData);
+
+      // Update bookings (simulate) - add to array instead of replacing
+      if (!bookings[selectedBooking.date]) {
+        bookings[selectedBooking.date] = {};
+      }
+      if (!bookings[selectedBooking.date][selectedBooking.time]) {
+        bookings[selectedBooking.date][selectedBooking.time] = [];
+      }
+      bookings[selectedBooking.date][selectedBooking.time].push(formData);
+
+      // Show success message
+      showSuccessMessage(formData);
+      
+      // Close the form and update time slots display
+      closeRegistrationForm();
+      renderTimeSlots(selectedBooking.date);
+    });
+  }
+
+  // Show success message
+  function showSuccessMessage(formData) {
+    const confirmationDetails = document.getElementById('confirmation-details');
+    confirmationDetails.innerHTML = `
+      <p><strong>Name:</strong> ${formData.ownerName}</p>
+      <p><strong>Dog:</strong> ${formData.dogName}</p>
+      <p><strong>Email:</strong> ${formData.email}</p>
+      <p><strong>Phone:</strong> ${formData.phone}</p>
+      <p><strong>Number of Dogs:</strong> ${formData.numDogs}</p>
+      <p><strong>Date:</strong> ${formData.displayDate}</p>
+      <p><strong>Time:</strong> ${formData.timeDisplay}</p>
+      <p><strong>Location:</strong> ${formData.location}</p>
+    `;
+
+    document.getElementById('time-slot-section').classList.add('hidden');
+    document.getElementById('success-message').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Make functions available globally
+  window.resetSelection = resetSelection;
+  window.resetToTimeSlots = resetToTimeSlots;
+  window.closeRegistrationForm = closeRegistrationForm;
+
+  // Initialize on page load
+  document.addEventListener('DOMContentLoaded', init);
+</script>
