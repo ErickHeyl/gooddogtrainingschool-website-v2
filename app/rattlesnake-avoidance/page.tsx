@@ -123,9 +123,59 @@ export default function RattlesnakeAvoidance() {
             </ul>
           </div>
 
+          <div className="bg-blue-50 dark:bg-gray-800 p-6 rounded-lg mb-6">
+            <h2 className="text-2xl font-bold mb-4 text-primary-700 dark:text-primary-400">
+              2026 Rattlesnake Avoidance Training Dates
+            </h2>
+            <div className="space-y-3 text-gray-700 dark:text-gray-300">
+              <ul className="space-y-2">
+                <li><strong>March 22nd</strong> - Ramona</li>
+                <li><strong>April 19th</strong> - Poway</li>
+                <li><strong>May 17th</strong> - Ramona</li>
+                <li><strong>June 14th</strong> - Poway</li>
+                <li><strong>June 28th</strong> - Ramona</li>
+                <li><strong>July 19th</strong> - Ramona</li>
+                <li><strong>August 16th</strong> - Ramona</li>
+                <li><strong>September 13th</strong> - Ramona</li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="bg-green-50 dark:bg-green-900/20 border-l-4 border-green-600 p-6 rounded-lg mb-6">
+            <h2 className="text-2xl font-bold mb-3 text-green-800 dark:text-green-400">
+              Registration - Two Step Process
+            </h2>
+            <p className="text-gray-800 dark:text-gray-200 font-semibold mb-4">
+              YOU ARE NOT REGISTERED UNTIL YOU COMPLETE BOTH STEPS 1 AND 2 BELOW.
+            </p>
+            <div className="space-y-4">
+              <div className="bg-white dark:bg-gray-800 p-4 rounded-md">
+                <h3 className="font-bold text-green-700 dark:text-green-400 mb-2">Step 1: Sign up with SignUpGenius</h3>
+                <p className="text-gray-700 dark:text-gray-300 mb-3">
+                  If the date and time you want is already filled you cannot sign up for that spot.
+                </p>
+                <a 
+                  href="https://www.signupgenius.com/go/30E0A4CAAAC2BA2F94-61523090-rattle"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition-colors"
+                >
+                  Register on SignUpGenius →
+                </a>
+              </div>
+              <div className="bg-white dark:bg-gray-800 p-4 rounded-md">
+                <h3 className="font-bold text-green-700 dark:text-green-400 mb-2">Step 2: Pay with VENMO or Paypal</h3>
+                <div className="space-y-2 text-gray-700 dark:text-gray-300">
+                  <p><strong>VENMO:</strong> Lynne-Moore-16</p>
+                  <p><strong>Paypal:</strong> (Contact for details)</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div className="bg-blue-50 dark:bg-gray-800 p-6 rounded-lg">
             <h2 className="text-2xl font-bold mb-4 text-primary-700 dark:text-primary-400">
-              Schedule Rattlesnake Avoidance Training
+              Questions? Contact Us
             </h2>
             <p className="text-gray-700 dark:text-gray-300 mb-4">
               Don't wait until it's too late. Contact us today to schedule your dog's rattlesnake 

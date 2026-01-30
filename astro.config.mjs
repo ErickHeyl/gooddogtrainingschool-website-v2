@@ -6,7 +6,7 @@ import icon from "astro-icon";
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://heylproductions.vercel.app",
+  site: "https://gooddogtrainingschool.com",
   integrations: [
     tailwind(),
     mdx(),

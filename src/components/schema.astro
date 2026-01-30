@@ -1,0 +1,45 @@
+---
+// LocalBusiness Schema for SEO
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "Good Dog Training School",
+  "image": "https://gooddogtrainingschool.com/pictures/Logo color.png",
+  "description": "Professional dog training services in San Diego County including group classes, private lessons, and rattlesnake avoidance training.",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Poway",
+    "addressRegion": "CA",
+    "addressCountry": "US"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 32.9629,
+    "longitude": -117.0359
+  },
+  "url": "https://gooddogtrainingschool.com",
+  "telephone": "+1-858-205-6160",
+  "email": "lynne@gooddogtrainingschool.com",
+  "priceRange": "$$",
+  "openingHours": "Mo-Su",
+  "areaServed": {
+    "@type": "City",
+    "name": "San Diego County"
+  },
+  "serviceType": [
+    "Dog Training",
+    "Group Dog Training Classes",
+    "Private Dog Training",
+    "Rattlesnake Avoidance Training",
+    "Canine Behavior Training"
+  ],
+  "knowsAbout": [
+    "Dog Training",
+    "Animal Behavior",
+    "Positive Reinforcement",
+    "Snake Avoidance Training"
+  ]
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />
