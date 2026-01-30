@@ -1,6 +1,7 @@
 ---
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/container.astro";
+import bookingsData from "../../data/rattlesnake_bookings.json";
 ---
 
 <Layout 
@@ -125,7 +126,7 @@ import Container from "@components/container.astro";
   }
 </style>
 
-<script>
+<script define:vars={{ bookingsData }}>
   // 2026 Training Dates and Locations
   const trainingDates = [
     { date: '2026-03-22', displayDate: 'March 22, 2026', location: 'Ramona', day: 'Sunday' },
@@ -160,37 +161,8 @@ import Container from "@components/container.astro";
     { time: '3:00 PM', value: '15:00' },
   ];
 
-  // Simulated bookings (in production, this would come from a database)
-  // Structure: bookings[date][timeValue] = [array of registrations]
-  let bookings = {
-    '2026-03-22': {
-      '08:00': [
-        { ownerName: 'John Smith', dogName: 'Max', email: 'john@example.com', phone: '858-123-4567', numDogs: '1' },
-        { ownerName: 'Jane Doe', dogName: 'Bella', email: 'jane@example.com', phone: '858-234-5678', numDogs: '1' }
-      ],
-      '09:00': [
-        { ownerName: 'Mike Johnson', dogName: 'Charlie', email: 'mike@example.com', phone: '858-345-6789', numDogs: '1' },
-        { ownerName: 'Sarah Williams', dogName: 'Luna', email: 'sarah@example.com', phone: '858-456-7890', numDogs: '1' },
-        { ownerName: 'Tom Brown', dogName: 'Rocky', email: 'tom@example.com', phone: '858-567-8901', numDogs: '1' },
-        { ownerName: 'Lisa Davis', dogName: 'Daisy', email: 'lisa@example.com', phone: '858-678-9012', numDogs: '1' }
-      ],
-      '10:30': [
-        { ownerName: 'David Wilson', dogName: 'Cooper', email: 'david@example.com', phone: '858-789-0123', numDogs: '1' }
-      ],
-      '12:00': [
-        { ownerName: 'Emma Martinez', dogName: 'Buddy', email: 'emma@example.com', phone: '858-890-1234', numDogs: '1' },
-        { ownerName: 'Chris Anderson', dogName: 'Zeus', email: 'chris@example.com', phone: '858-901-2345', numDogs: '1' },
-        { ownerName: 'Amy Taylor', dogName: 'Sadie', email: 'amy@example.com', phone: '858-012-3456', numDogs: '1' },
-        { ownerName: 'Kevin Lee', dogName: 'Bear', email: 'kevin@example.com', phone: '858-123-0987', numDogs: '1' },
-        { ownerName: 'Rachel White', dogName: 'Molly', email: 'rachel@example.com', phone: '858-234-0987', numDogs: '1' }
-      ],
-      '14:00': [
-        { ownerName: 'Steve Harris', dogName: 'Duke', email: 'steve@example.com', phone: '858-345-0987', numDogs: '1' },
-        { ownerName: 'Nicole Clark', dogName: 'Bailey', email: 'nicole@example.com', phone: '858-456-0987', numDogs: '1' },
-        { ownerName: 'Brian Lewis', dogName: 'Scout', email: 'brian@example.com', phone: '858-567-0987', numDogs: '1' }
-      ]
-    }
-  };
+  // Load bookings from server data
+  let bookings = JSON.parse(JSON.stringify(bookingsData));
 
   // Maximum slots per time window
   const MAX_SLOTS_PER_TIME = 5;
