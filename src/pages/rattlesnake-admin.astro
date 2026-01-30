@@ -1,0 +1,306 @@
+---
+import Layout from "@layouts/Layout.astro";
+import Container from "@components/container.astro";
+import bookingsData from "../../data/rattlesnake_bookings.json";
+---
+
+<Layout 
+  title="Rattlesnake Training - Admin Dashboard"
+  description="Manage rattlesnake training registrations"
+>
+  <Container>
+    <section class="py-16">
+      <div class="max-w-7xl mx-auto">
+        <!-- Login Form -->
+        <div id="login-section" class="max-w-md mx-auto">
+          <div class="bg-white p-8 rounded-lg shadow-lg">
+            <h1 class="text-3xl font-bold text-blue-900 mb-6">Admin Login</h1>
+            <form id="login-form" class="space-y-4">
+              <div>
+                <label for="password" class="block text-sm font-semibold text-gray-700 mb-2">
+                  Password
+                </label>
+                <input
+                  type="password"
+                  id="password"
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  placeholder="Enter admin password"
+                />
+              </div>
+              <div id="login-error" class="hidden text-red-600 text-sm"></div>
+              <button
+                type="submit"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-colors"
+              >
+                Login
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="admin-dashboard" class="hidden">
+          <div class="flex justify-between items-center mb-8">
+            <h1 class="text-4xl font-bold text-blue-900">Rattlesnake Training - Admin Dashboard</h1>
+            <button
+              onclick="logout()"
+              class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
+            >
+              Logout
+            </button>
+          </div>
+
+          <!-- Date Filter -->
+          <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+            <label for="date-filter" class="block text-sm font-semibold text-gray-700 mb-2">
+              Select Date:
+            </label>
+            <select
+              id="date-filter"
+              class="w-full md:w-auto px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">All Dates</option>
+              <option value="2026-03-22">March 22, 2026 - Ramona</option>
+              <option value="2026-04-19">April 19, 2026 - Poway</option>
+              <option value="2026-05-17">May 17, 2026 - Ramona</option>
+              <option value="2026-06-14">June 14, 2026 - Poway</option>
+              <option value="2026-06-28">June 28, 2026 - Ramona</option>
+              <option value="2026-07-19">July 19, 2026 - Ramona</option>
+              <option value="2026-08-16">August 16, 2026 - Ramona</option>
+              <option value="2026-09-13">September 13, 2026 - Ramona</option>
+            </select>
+            <div class="mt-4">
+              <button
+                onclick="downloadCSV()"
+                class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors mr-2"
+              >
+                📥 Download CSV
+              </button>
+              <button
+                onclick="refreshData()"
+                class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
+              >
+                🔄 Refresh
+              </button>
+            </div>
+          </div>
+
+          <!-- Bookings List -->
+          <div id="bookings-container" class="space-y-6"></div>
+        </div>
+      </div>
+    </section>
+  </Container>
+</Layout>
+
+<script define:vars={{ bookingsData }}>
+  // Simple password protection (in production, use proper authentication)
+  const ADMIN_PASSWORD = "GoodDog2026"; // Change this to your desired password
+
+  // Initialize bookings from server data
+  let bookings = JSON.parse(JSON.stringify(bookingsData));
+
+  const dateNames = {
+    '2026-03-22': 'March 22, 2026 - Ramona',
+    '2026-04-19': 'April 19, 2026 - Poway',
+    '2026-05-17': 'May 17, 2026 - Ramona',
+    '2026-06-14': 'June 14, 2026 - Poway',
+    '2026-06-28': 'June 28, 2026 - Ramona',
+    '2026-07-19': 'July 19, 2026 - Ramona',
+    '2026-08-16': 'August 16, 2026 - Ramona',
+    '2026-09-13': 'September 13, 2026 - Ramona',
+  };
+
+  const timeSlots = [
+    { time: '8:00 AM', value: '08:00' },
+    { time: '8:30 AM', value: '08:30' },
+    { time: '9:00 AM', value: '09:00' },
+    { time: '9:30 AM', value: '09:30' },
+    { time: '10:00 AM', value: '10:00' },
+    { time: '10:30 AM', value: '10:30' },
+    { time: '11:00 AM', value: '11:00' },
+    { time: '11:30 AM', value: '11:30' },
+    { time: '12:00 PM', value: '12:00' },
+    { time: '12:30 PM', value: '12:30' },
+    { time: '1:00 PM', value: '13:00' },
+    { time: '1:30 PM', value: '13:30' },
+    { time: '2:00 PM', value: '14:00' },
+    { time: '2:30 PM', value: '14:30' },
+    { time: '3:00 PM', value: '15:00' },
+  ];
+
+  // Login handling
+  document.getElementById('login-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const password = document.getElementById('password').value;
+    const errorDiv = document.getElementById('login-error');
+
+    if (password === ADMIN_PASSWORD) {
+      sessionStorage.setItem('admin-authenticated', 'true');
+      document.getElementById('login-section').classList.add('hidden');
+      document.getElementById('admin-dashboard').classList.remove('hidden');
+      renderBookings();
+    } else {
+      errorDiv.textContent = 'Incorrect password';
+      errorDiv.classList.remove('hidden');
+    }
+  });
+
+  // Check if already authenticated
+  if (sessionStorage.getItem('admin-authenticated') === 'true') {
+    document.getElementById('login-section').classList.add('hidden');
+    document.getElementById('admin-dashboard').classList.remove('hidden');
+    renderBookings();
+  }
+
+  // Logout function
+  window.logout = function() {
+    sessionStorage.removeItem('admin-authenticated');
+    location.reload();
+  };
+
+  // Date filter handling
+  document.getElementById('date-filter').addEventListener('change', () => {
+    renderBookings();
+  });
+
+  // Render bookings
+  function renderBookings() {
+    const container = document.getElementById('bookings-container');
+    const selectedDate = document.getElementById('date-filter').value;
+    container.innerHTML = '';
+
+    const datesToShow = selectedDate ? [selectedDate] : Object.keys(bookings);
+
+    datesToShow.forEach(date => {
+      if (!bookings[date]) return;
+
+      const dateSection = document.createElement('div');
+      dateSection.className = 'bg-white rounded-lg shadow-md p-6';
+      
+      let html = `
+        <h2 class="text-2xl font-bold text-blue-900 mb-4">${dateNames[date] || date}</h2>
+      `;
+
+      timeSlots.forEach(slot => {
+        const slotBookings = bookings[date][slot.value] || [];
+        const count = slotBookings.length;
+        const statusClass = count >= 5 ? 'bg-red-100 text-red-700' : count >= 3 ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700';
+
+        html += `
+          <div class="border-t border-gray-200 py-4">
+            <div class="flex justify-between items-center mb-2">
+              <h3 class="text-lg font-semibold text-gray-800">${slot.time}</h3>
+              <span class="text-sm px-3 py-1 rounded-full font-semibold ${statusClass}">
+                ${count}/5 slots filled
+              </span>
+            </div>
+        `;
+
+        if (slotBookings.length > 0) {
+          html += `<div class="space-y-2">`;
+          slotBookings.forEach((booking, index) => {
+            const paymentBadge = booking.paymentReceived 
+              ? '<span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">Paid</span>'
+              : '<span class="text-xs bg-red-100 text-red-700 px-2 py-1 rounded">Pending</span>';
+            
+            html += `
+              <div class="bg-gray-50 p-3 rounded-lg flex justify-between items-start">
+                <div class="flex-1">
+                  <p class="font-semibold text-gray-900">${booking.ownerName} - ${booking.dogName}</p>
+                  <p class="text-sm text-gray-600">${booking.email} | ${booking.phone}</p>
+                  <p class="text-sm text-gray-600">${booking.numDogs} dog(s) | ${booking.paymentMethod} ${paymentBadge}</p>
+                  ${booking.notes ? `<p class="text-sm text-gray-500 italic mt-1">${booking.notes}</p>` : ''}
+                </div>
+                <div class="flex gap-2">
+                  <button
+                    onclick="togglePayment('${date}', '${slot.value}', ${index})"
+                    class="text-sm px-3 py-1 ${booking.paymentReceived ? 'bg-gray-200 hover:bg-gray-300' : 'bg-green-500 hover:bg-green-600 text-white'} rounded transition-colors"
+                  >
+                    ${booking.paymentReceived ? 'Unpaid' : 'Mark Paid'}
+                  </button>
+                  <button
+                    onclick="removeBooking('${date}', '${slot.value}', ${index})"
+                    class="text-sm px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded transition-colors"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            `;
+          });
+          html += `</div>`;
+        } else {
+          html += `<p class="text-sm text-gray-500 italic">No bookings for this time slot</p>`;
+        }
+
+        html += `</div>`;
+      });
+
+      dateSection.innerHTML = html;
+      container.appendChild(dateSection);
+    });
+  }
+
+  // Toggle payment status
+  window.togglePayment = function(date, time, index) {
+    if (bookings[date] && bookings[date][time] && bookings[date][time][index]) {
+      bookings[date][time][index].paymentReceived = !bookings[date][time][index].paymentReceived;
+      saveBookings();
+      renderBookings();
+    }
+  };
+
+  // Remove booking
+  window.removeBooking = function(date, time, index) {
+    if (confirm('Are you sure you want to remove this booking?')) {
+      if (bookings[date] && bookings[date][time]) {
+        bookings[date][time].splice(index, 1);
+        saveBookings();
+        renderBookings();
+      }
+    }
+  };
+
+  // Save bookings (in production, this would send to an API)
+  function saveBookings() {
+    localStorage.setItem('rattlesnake-bookings', JSON.stringify(bookings));
+    console.log('Bookings saved:', bookings);
+    alert('Changes saved! Note: In production, this would save to a database.');
+  }
+
+  // Load bookings from localStorage if available
+  const savedBookings = localStorage.getItem('rattlesnake-bookings');
+  if (savedBookings) {
+    bookings = JSON.parse(savedBookings);
+  }
+
+  // Refresh data
+  window.refreshData = function() {
+    location.reload();
+  };
+
+  // Download CSV
+  window.downloadCSV = function() {
+    let csv = 'Date,Time,Owner Name,Dog Name,Email,Phone,Number of Dogs,Payment Method,Payment Status,Notes\n';
+    
+    Object.keys(bookings).forEach(date => {
+      Object.keys(bookings[date]).forEach(time => {
+        const slotBookings = bookings[date][time];
+        slotBookings.forEach(booking => {
+          const timeSlot = timeSlots.find(t => t.value === time);
+          csv += `"${dateNames[date]}","${timeSlot?.time || time}","${booking.ownerName}","${booking.dogName}","${booking.email}","${booking.phone}","${booking.numDogs}","${booking.paymentMethod}","${booking.paymentReceived ? 'Paid' : 'Pending'}","${booking.notes || ''}"\n`;
+        });
+      });
+    });
+
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `rattlesnake-bookings-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    window.URL.revokeObjectURL(url);
+  };
+</script>
+</Layout>
