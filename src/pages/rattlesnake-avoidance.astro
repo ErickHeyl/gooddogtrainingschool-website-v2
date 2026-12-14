@@ -1,215 +1,293 @@
 ---
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/container.astro";
-import { Icon } from "astro-icon/components";
+import {
+  clinics,
+  CLINIC_SEASON,
+  PRICE_PER_DOG,
+  FIRST_SLOT,
+  LAST_SLOT,
+  nextClinic,
+  formatLong,
+  formatShort,
+} from "../data/clinics";
+
+// Build-time value; the script at the bottom re-checks against the visitor's date.
+const next = nextClinic();
+const plateDate = next ? `${formatShort(next.date)} · ${next.location}` : `${CLINIC_SEASON + 1} dates coming soon`;
+const barDate = next ? `Next: ${formatShort(next.date)}` : `${CLINIC_SEASON + 1} dates coming soon`;
 ---
 
-<Layout 
+<Layout
   title="Rattlesnake Avoidance"
   description="Rattlesnake avoidance training for dogs in San Diego. 2026 clinics March-September. Protect your dog with proven snake aversion techniques. Register via SignUpGenius and PayPal/Venmo."
 >
-  <Container>
-    <section class="py-16">
-      <div class="max-w-4xl mx-auto">
-        <div class="mb-8 rounded-lg overflow-hidden shadow-xl">
-          <img 
-            src="/pictures/raBackground.jpg" 
-            alt="Rattlesnake avoidance training for dogs in San Diego County - 2025 clinics" 
-            class="w-full h-96 object-cover"
-          />
-        </div>
-        
-        <h1 class="text-4xl md:text-5xl font-bold text-blue-900 mb-6">Rattlesnake Avoidance Training</h1>
-        <p class="text-xl text-gray-600 mb-12">
+  <div id="ra-page">
+    <!-- Hero: full-width photo with headline and next-clinic sign plate -->
+    <section class="relative isolate flex min-h-[440px] items-end overflow-hidden md:min-h-[520px]">
+      <img
+        src="/pictures/raBackground.jpg"
+        alt="Rattlesnake avoidance training for dogs in San Diego County"
+        class="absolute inset-0 -z-10 h-full w-full object-cover object-[60%_40%]"
+        style="content-visibility: visible;"
+        fetchpriority="high"
+      />
+      <div class="absolute inset-0 -z-10 bg-gradient-to-t from-gray-950/90 via-gray-950/55 to-gray-950/0"></div>
+      <div class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 pb-10 pt-32 md:pb-12">
+        <h1 class="text-4xl font-bold text-white md:text-6xl">Rattlesnake Avoidance Training</h1>
+        <p class="max-w-2xl text-xl text-blue-50">
           Protect your dog with specialized rattlesnake avoidance training
         </p>
-
-        <div class="bg-red-50 border-l-4 border-red-600 p-6 rounded-lg mb-8">
-          <h2 class="text-2xl font-bold text-red-700 mb-3">⚠️ Critical Safety Training</h2>
-          <p class="text-gray-800 text-lg">
-            Rattlesnakes are a serious threat to dogs in San Diego County. Our specialized training 
-            can save your dog's life by teaching them to avoid these dangerous encounters.
-          </p>
-        </div>
-
-        <div class="bg-blue-600 text-white p-8 rounded-lg mb-8">
-          <h2 class="text-3xl font-bold mb-6">2026 Rattlesnake Avoidance Clinic Dates</h2>
-          <div class="grid md:grid-cols-2 gap-4 mb-6">
-            <div class="bg-white/10 p-4 rounded-lg">
-              <p class="text-xl font-semibold">March 22nd - Ramona</p>
-            </div>
-            <div class="bg-white/10 p-4 rounded-lg">
-              <p class="text-xl font-semibold">April 19th - Poway</p>
-            </div>
-            <div class="bg-white/10 p-4 rounded-lg">
-              <p class="text-xl font-semibold">May 17th - Ramona</p>
-            </div>
-            <div class="bg-white/10 p-4 rounded-lg">
-              <p class="text-xl font-semibold">June 14th - Poway</p>
-            </div>
-            <div class="bg-white/10 p-4 rounded-lg">
-              <p class="text-xl font-semibold">June 28th - Ramona</p>
-            </div>
-            <div class="bg-white/10 p-4 rounded-lg">
-              <p class="text-xl font-semibold">July 19th - Ramona</p>
-            </div>
-            <div class="bg-white/10 p-4 rounded-lg">
-              <p class="text-xl font-semibold">August 16th - Ramona</p>
-            </div>
-            <div class="bg-white/10 p-4 rounded-lg">
-              <p class="text-xl font-semibold">September 13th - Ramona</p>
-            </div>
-          </div>
-          
-          <div class="bg-white p-6 rounded-lg text-gray-900 text-center">
-            <h3 class="text-2xl font-bold text-blue-900 mb-4">Ready to Register?</h3>
-            <p class="text-gray-700 mb-6">
-              Select your preferred date and time slot using our easy online registration system.
-            </p>
-            <a 
-              href="/register" 
-              class="inline-block px-8 py-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-bold text-lg shadow-lg"
-            >
-              Register Now →
-            </a>
-            <p class="text-sm text-gray-600 mt-4">
-              View available time slots and complete your registration in just a few clicks.
-            </p>
-          </div>
-        </div>
-
-        <div class="prose prose-lg max-w-none mb-8">
-          <h2 class="text-3xl font-bold text-blue-900 mb-4">The Importance of Snake Breaking</h2>
-          <p class="text-lg text-gray-700 mb-6 leading-relaxed">
-            Whether hiking, camping, or sitting in the backyard, you can encounter
-            rattlesnakes. If you live in San Diego County, this training can be priceless. Proven
-            techniques teach your dog to avoid rattlesnakes and warn you of their presence.
-          </p>
-          
-          <p class="text-lg text-gray-700 mb-6 leading-relaxed">
-            Rattlesnake bites are a real danger to dogs living in Southern California. As
-            warmer weather approaches, rattlesnakes come out of their dens and become active
-            in our environment. They can be in our backyards as well in parks and along
-            trails.
-          </p>
-          
-          <p class="text-lg text-gray-700 mb-6 leading-relaxed">
-            The risk of death and the cost of treatment are two significant reasons to
-            participate in Good Dog Training School's Rattlesnake Avoidance Clinic. Many dogs do
-            not survive rattlesnake bites, especially when bitten in the face, which is
-            usually what happens because dogs lead with their noses when exploring their
-            surroundings.
-          </p>
-          
-          <p class="text-lg text-gray-700 mb-6 leading-relaxed">
-            Dogs don't learn to avoid rattlesnakes after they are bitten. Consequently, dogs
-            can be bitten more than once. Because the pain and discomfort caused by a
-            rattlesnake bite can take up to 30 minutes to develop, dogs don't associate them with
-            the bite. The method used by Good Dog Training School to teach dogs to avoid
-            rattlesnakes incorporates immediate feedback when the dog encounters the snake.
-          </p>
-          
-          <p class="text-lg text-gray-700 mb-8 leading-relaxed">
-            If your dog has already been to a Rattlesnake Avoidance Clinic, Good Dog
-            Training School recommends a recheck or refresher clinic annually. They have found that
-            some dogs retain the aversion to rattlesnakes for several years while other
-            dogs don't.
-          </p>
-        </div>
-
-        <div class="grid md:grid-cols-2 gap-8 mb-12">
-          <div class="bg-white p-6 rounded-lg shadow-lg border-l-4 border-blue-600">
-            <h2 class="text-2xl font-bold text-blue-900 mb-4">Why This Training is Essential</h2>
-            <ul class="space-y-2 text-gray-700">
-              <li>✓ San Diego County has numerous rattlesnake species</li>
-              <li>✓ Rattlesnake bites can be fatal to dogs</li>
-              <li>✓ Dogs naturally curious about snakes</li>
-              <li>✓ Encounters common on hiking trails</li>
-              <li>✓ Prevention is the best protection</li>
-              <li>✓ Can save thousands in vet bills</li>
-            </ul>
-          </div>
-
-          <div class="bg-white p-6 rounded-lg shadow-lg border-l-4 border-cyan-600">
-            <h2 class="text-2xl font-bold text-blue-900 mb-4">Training Methods</h2>
-            <ul class="space-y-2 text-gray-700">
-              <li>✓ Positive reinforcement techniques</li>
-              <li>✓ Safe, controlled environment</li>
-              <li>✓ Live rattlesnakes (safely handled)</li>
-              <li>✓ Visual, scent, and sound recognition</li>
-              <li>✓ Real-world scenario training</li>
-              <li>✓ Immediate response conditioning</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="bg-gradient-to-r from-blue-50 to-cyan-50 p-8 rounded-lg mb-8">
-          <h2 class="text-2xl font-bold text-blue-900 mb-4">How It Works</h2>
-          <div class="space-y-4">
-            <div class="bg-white p-4 rounded-md shadow">
-              <h3 class="font-bold text-blue-700 mb-2">Step 1: Introduction</h3>
-              <p class="text-gray-700">
-                Your dog is introduced to the sight, sound, and scent of rattlesnakes in a safe, 
-                controlled setting with our trained professionals.
-              </p>
-            </div>
-            <div class="bg-white p-4 rounded-md shadow">
-              <h3 class="font-bold text-blue-700 mb-2">Step 2: Association</h3>
-              <p class="text-gray-700">
-                Through positive reinforcement methods, we teach your dog to associate rattlesnakes 
-                with something to avoid and retreat from immediately.
-              </p>
-            </div>
-            <div class="bg-white p-4 rounded-md shadow">
-              <h3 class="font-bold text-blue-700 mb-2">Step 3: Reinforcement</h3>
-              <p class="text-gray-700">
-                Multiple exposures ensure the training sticks, creating a lasting aversion that 
-                will protect your dog for years to come.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white p-8 rounded-lg shadow-lg mb-8">
-          <h2 class="text-2xl font-bold text-blue-900 mb-4">Training Details</h2>
-          <div class="space-y-3 text-gray-700">
-            <p><strong>Duration:</strong> Training sessions typically last 30-45 minutes per dog</p>
-            <p><strong>Recommended:</strong> Annual refresher courses to maintain the aversion response</p>
-            <p><strong>Age:</strong> Dogs of all ages can be trained (puppies as young as 3 months)</p>
-            <p><strong>Season:</strong> Best conducted before hiking season (spring and early summer)</p>
-            <p><strong>Location:</strong> Training held at secure outdoor facilities</p>
-          </div>
-        </div>
-
-        <div class="bg-yellow-50 border-l-4 border-yellow-600 p-6 rounded-lg mb-8">
-          <h2 class="text-2xl font-bold text-yellow-800 mb-3">Important Information</h2>
-          <ul class="space-y-2 text-gray-700">
-            <li>• All rattlesnakes used in training are safely handled by licensed professionals</li>
-            <li>• Training is humane and uses positive reinforcement only</li>
-            <li>• No dog is harmed during the training process</li>
-            <li>• Rattlesnakes are muzzled for additional safety</li>
-            <li>• Annual boosters recommended for continued protection</li>
-          </ul>
-        </div>
-
-        <div class="bg-white p-8 rounded-lg shadow-lg mb-8">
-          <h2 class="text-2xl font-bold text-blue-900 mb-4">See Rattlesnake Training in Action</h2>
-          <p class="text-gray-700 mb-4">
-            Watch this video to see how our rattlesnake avoidance training works and the positive impact it has on protecting your dog.
-          </p>
-          <div class="aspect-video rounded-lg overflow-hidden shadow-lg">
-            <iframe 
-              width="100%" 
-              height="100%" 
-              src="https://www.youtube.com/embed/giiScC51ueo" 
-              title="Rattlesnake Avoidance Training" 
-              frameborder="0" 
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-              allowfullscreen
-            ></iframe>
+        <div class="self-start rounded-lg bg-blue-700 p-1 shadow-lg" id="next-clinic-plate">
+          <div class="flex flex-col rounded-md border-2 border-white px-4 py-2 uppercase text-white">
+            <span class="text-xs font-semibold tracking-[0.15em] text-blue-100" data-next-label>
+              {next ? "Next clinic" : "Clinic schedule"}
+            </span>
+            <strong class="text-xl font-bold tracking-wide sm:text-2xl" data-next-date>{plateDate}</strong>
+            <span class="text-sm tracking-wider text-blue-50" data-next-slots hidden={!next}>
+              Time slots {FIRST_SLOT} – {LAST_SLOT}
+            </span>
           </div>
         </div>
       </div>
     </section>
-  </Container>
+
+    <Container>
+      <div class="mx-auto grid max-w-6xl gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 lg:py-16">
+        <!-- Clinic list: first on phones, sticky right column on desktop -->
+        <aside class="self-start lg:sticky lg:top-6 lg:order-last">
+          <div class="rounded-lg bg-blue-600 p-6 text-white">
+            <h2 class="mb-4 text-2xl font-bold">{CLINIC_SEASON} Clinic Dates</h2>
+            <ul class="mb-6 space-y-2">
+              {
+                clinics.map((c) => (
+                  <li
+                    class="flex items-center justify-between gap-3 rounded-lg bg-white/10 px-4 py-2"
+                    data-clinic-date={c.date}
+                  >
+                    <span class="text-lg font-semibold">{formatLong(c.date)}</span>
+                    <span class="text-blue-50">{c.location}</span>
+                  </li>
+                ))
+              }
+            </ul>
+            <div class="rounded-lg bg-white p-5 text-center text-gray-900">
+              <h3 class="mb-2 text-xl font-bold text-blue-900">Ready to Register?</h3>
+              <p class="mb-4 text-sm text-gray-700">
+                Select your preferred date and time slot using our easy online registration system.
+              </p>
+              <a
+                href="/register"
+                class="inline-block rounded-lg bg-blue-600 px-6 py-3 text-lg font-bold text-white shadow-lg transition-colors hover:bg-blue-700"
+              >
+                Register Now →
+              </a>
+              <p class="mt-3 text-sm text-gray-600">${PRICE_PER_DOG} per dog</p>
+            </div>
+          </div>
+        </aside>
+
+        <div class="min-w-0">
+          <div class="mb-8 rounded-lg border-l-4 border-red-600 bg-red-50 p-6">
+            <div class="mb-3 flex items-center gap-4">
+              <!-- Yellow diamond, shaped like a real rattlesnake warning sign -->
+              <span
+                class="m-1.5 grid h-10 w-10 flex-none rotate-45 place-items-center rounded border-[3px] border-gray-900 bg-yellow-400"
+                aria-hidden="true"
+              >
+                <svg viewBox="0 0 32 32" class="h-7 w-7 -rotate-45">
+                  <path
+                    d="M4 24c4 0 4-6 8-6s4 6 8 6 4-10 8-12"
+                    fill="none"
+                    stroke="#111827"
+                    stroke-width="3"
+                    stroke-linecap="round"></path>
+                  <circle cx="27.5" cy="11.5" r="2.6" fill="#111827"></circle>
+                </svg>
+              </span>
+              <h2 class="text-2xl font-bold text-red-700">Critical Safety Training</h2>
+            </div>
+            <p class="text-lg text-gray-800">
+              Rattlesnakes are a serious threat to dogs in San Diego County. Our specialized training
+              can save your dog's life by teaching them to avoid these dangerous encounters.
+            </p>
+          </div>
+
+          <div class="prose prose-lg mb-8 max-w-none">
+            <h2 class="mb-4 text-3xl font-bold text-blue-900">The Importance of Snake Breaking</h2>
+            <p class="mb-6 text-lg leading-relaxed text-gray-700">
+              Whether hiking, camping, or sitting in the backyard, you can encounter
+              rattlesnakes. If you live in San Diego County, this training can be priceless. Proven
+              techniques teach your dog to avoid rattlesnakes and warn you of their presence.
+            </p>
+
+            <p class="mb-6 text-lg leading-relaxed text-gray-700">
+              Rattlesnake bites are a real danger to dogs living in Southern California. As
+              warmer weather approaches, rattlesnakes come out of their dens and become active
+              in our environment. They can be in our backyards as well in parks and along
+              trails.
+            </p>
+
+            <p class="mb-6 text-lg leading-relaxed text-gray-700">
+              The risk of death and the cost of treatment are two significant reasons to
+              participate in Good Dog Training School's Rattlesnake Avoidance Clinic. Many dogs do
+              not survive rattlesnake bites, especially when bitten in the face, which is
+              usually what happens because dogs lead with their noses when exploring their
+              surroundings.
+            </p>
+
+            <p class="mb-6 text-lg leading-relaxed text-gray-700">
+              Dogs don't learn to avoid rattlesnakes after they are bitten. Consequently, dogs
+              can be bitten more than once. Because the pain and discomfort caused by a
+              rattlesnake bite can take up to 30 minutes to develop, dogs don't associate them with
+              the bite. The method used by Good Dog Training School to teach dogs to avoid
+              rattlesnakes incorporates immediate feedback when the dog encounters the snake.
+            </p>
+
+            <p class="mb-8 text-lg leading-relaxed text-gray-700">
+              If your dog has already been to a Rattlesnake Avoidance Clinic, Good Dog
+              Training School recommends a recheck or refresher clinic annually. They have found that
+              some dogs retain the aversion to rattlesnakes for several years while other
+              dogs don't.
+            </p>
+          </div>
+
+          <div class="mb-12 grid gap-8 md:grid-cols-2">
+            <div class="rounded-lg border-l-4 border-blue-600 bg-white p-6 shadow-lg">
+              <h2 class="mb-4 text-2xl font-bold text-blue-900">Why This Training is Essential</h2>
+              <ul class="space-y-2 text-gray-700">
+                <li>✓ San Diego County has numerous rattlesnake species</li>
+                <li>✓ Rattlesnake bites can be fatal to dogs</li>
+                <li>✓ Dogs naturally curious about snakes</li>
+                <li>✓ Encounters common on hiking trails</li>
+                <li>✓ Prevention is the best protection</li>
+                <li>✓ Can save thousands in vet bills</li>
+              </ul>
+            </div>
+
+            <div class="rounded-lg border-l-4 border-cyan-600 bg-white p-6 shadow-lg">
+              <h2 class="mb-4 text-2xl font-bold text-blue-900">Training Methods</h2>
+              <ul class="space-y-2 text-gray-700">
+                <li>✓ Positive reinforcement techniques</li>
+                <li>✓ Safe, controlled environment</li>
+                <li>✓ Live rattlesnakes (safely handled)</li>
+                <li>✓ Visual, scent, and sound recognition</li>
+                <li>✓ Real-world scenario training</li>
+                <li>✓ Immediate response conditioning</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mb-8 rounded-lg bg-gradient-to-r from-blue-50 to-cyan-50 p-8">
+            <h2 class="mb-4 text-2xl font-bold text-blue-900">How It Works</h2>
+            <div class="space-y-4">
+              <div class="rounded-md bg-white p-4 shadow">
+                <h3 class="mb-2 font-bold text-blue-700">Step 1: Introduction</h3>
+                <p class="text-gray-700">
+                  Your dog is introduced to the sight, sound, and scent of rattlesnakes in a safe,
+                  controlled setting with our trained professionals.
+                </p>
+              </div>
+              <div class="rounded-md bg-white p-4 shadow">
+                <h3 class="mb-2 font-bold text-blue-700">Step 2: Association</h3>
+                <p class="text-gray-700">
+                  Through positive reinforcement methods, we teach your dog to associate rattlesnakes
+                  with something to avoid and retreat from immediately.
+                </p>
+              </div>
+              <div class="rounded-md bg-white p-4 shadow">
+                <h3 class="mb-2 font-bold text-blue-700">Step 3: Reinforcement</h3>
+                <p class="text-gray-700">
+                  Multiple exposures ensure the training sticks, creating a lasting aversion that
+                  will protect your dog for years to come.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-8 rounded-lg bg-white p-8 shadow-lg">
+            <h2 class="mb-4 text-2xl font-bold text-blue-900">Training Details</h2>
+            <div class="space-y-3 text-gray-700">
+              <p><strong>Duration:</strong> Training sessions typically last 30-45 minutes per dog</p>
+              <p><strong>Recommended:</strong> Annual refresher courses to maintain the aversion response</p>
+              <p><strong>Age:</strong> Dogs of all ages can be trained (puppies as young as 3 months)</p>
+              <p><strong>Season:</strong> Best conducted before hiking season (spring and early summer)</p>
+              <p><strong>Location:</strong> Training held at secure outdoor facilities</p>
+            </div>
+          </div>
+
+          <div class="mb-8 rounded-lg border-l-4 border-yellow-600 bg-yellow-50 p-6">
+            <h2 class="mb-3 text-2xl font-bold text-yellow-800">Important Information</h2>
+            <ul class="space-y-2 text-gray-700">
+              <li>• All rattlesnakes used in training are safely handled by licensed professionals</li>
+              <li>• Training is humane and uses positive reinforcement only</li>
+              <li>• No dog is harmed during the training process</li>
+              <li>• Rattlesnakes are muzzled for additional safety</li>
+              <li>• Annual boosters recommended for continued protection</li>
+            </ul>
+          </div>
+
+          <div class="rounded-lg bg-white p-8 shadow-lg">
+            <h2 class="mb-4 text-2xl font-bold text-blue-900">See Rattlesnake Training in Action</h2>
+            <p class="mb-4 text-gray-700">
+              Watch this video to see how our rattlesnake avoidance training works and the positive impact it has on protecting your dog.
+            </p>
+            <div class="aspect-video overflow-hidden rounded-lg shadow-lg">
+              <iframe
+                width="100%"
+                height="100%"
+                src="https://www.youtube.com/embed/giiScC51ueo"
+                title="Rattlesnake Avoidance Training"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Container>
+
+    <!-- Sticky register bar: phones/tablets only. Sticky (not fixed) so it stops above the footer. -->
+    <div
+      class="sticky bottom-0 z-30 flex items-center justify-between gap-3 border-t border-gray-200 bg-white/95 px-5 pt-3 backdrop-blur lg:hidden"
+      style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));"
+    >
+      <span class="text-sm leading-tight text-gray-600">
+        <strong class="block text-base text-blue-900" data-bar-date>{barDate}</strong>
+        ${PRICE_PER_DOG} per dog
+      </span>
+      <a
+        href="/register"
+        class="rounded-lg bg-blue-600 px-5 py-3 font-bold text-white shadow transition-colors hover:bg-blue-700"
+      >
+        Register
+      </a>
+    </div>
+  </div>
 </Layout>
+
+<script>
+  import { nextClinic, formatShort, CLINIC_SEASON } from "../data/clinics";
+
+  // The page is static, so re-check the next clinic against today's date in the browser.
+  const next = nextClinic();
+  const set = (sel: string, text: string) => {
+    const el = document.querySelector(sel);
+    if (el) el.textContent = text;
+  };
+  const slots = document.querySelector<HTMLElement>("[data-next-slots]");
+
+  if (next) {
+    set("[data-next-label]", "Next clinic");
+    set("[data-next-date]", `${formatShort(next.date)} · ${next.location}`);
+    set("[data-bar-date]", `Next: ${formatShort(next.date)}`);
+    if (slots) slots.hidden = false;
+    const row = document.querySelector(`[data-clinic-date="${next.date}"]`);
+    row?.classList.add("ring-2", "ring-white");
+  } else {
+    set("[data-next-label]", "Clinic schedule");
+    set("[data-next-date]", `${CLINIC_SEASON + 1} dates coming soon`);
+    set("[data-bar-date]", `${CLINIC_SEASON + 1} dates coming soon`);
+    if (slots) slots.hidden = true;
+  }
+</script>
