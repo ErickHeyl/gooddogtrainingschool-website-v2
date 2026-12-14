@@ -1,7 +1,6 @@
 import { defineConfig } from "astro/config";
 import { loadEnv } from "vite";
 import tailwind from "@astrojs/tailwind";
-import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import icon from "astro-icon";
 import vercel from "@astrojs/vercel";
@@ -16,9 +15,10 @@ export default defineConfig({
   site: "https://gooddogtrainingschool.com",
   // Pages are static by default; API routes and the admin page opt in with `export const prerender = false`.
   adapter: vercel(),
+  // Dev-only toolbar; off for automated tests so it doesn't add elements to the page.
+  devToolbar: { enabled: process.env.E2E !== "true" },
   integrations: [
     tailwind(),
-    mdx(),
     sitemap({ filter: (page) => !page.includes("/rattlesnake-admin") }),
     icon(),
   ],

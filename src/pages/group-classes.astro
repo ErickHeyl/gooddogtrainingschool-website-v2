@@ -1,21 +1,31 @@
 ---
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/container.astro";
-import { Icon } from "astro-icon/components";
+import { Image } from "astro:assets";
+import Breadcrumbs from "@components/breadcrumbs.astro";
+import { business } from "../data/business";
+import groupClass from "../assets/pictures/group-class.jpg";
 ---
 
 <Layout 
-  title="Group Classes"
-  description="Join group dog training classes in Poway, San Diego. Learn basic commands, socialization skills, and positive reinforcement techniques. Register through City of Poway recreation programs."
+  title="Group Dog Training Classes in Poway"
+  description="Group dog training in Poway: basic obedience, leash walking and socialization. Classes run 6–8 weeks through the City of Poway. Dogs 4 months and up."
+  image="/og/group-classes.jpg"
+  imageAlt="Group dog training class in Poway with the Good Dog Training School logo"
 >
   <Container>
     <section class="py-16">
       <div class="max-w-4xl mx-auto">
+        <div class="mb-6"><Breadcrumbs items={[{ label: "Group Classes", href: "/group-classes/" }]} /></div>
         <div class="mb-8 rounded-lg overflow-hidden shadow-xl bg-gray-100">
-          <img 
-            src="/pictures/classWithLOGO.JPG" 
-            alt="Group dog training class in Poway - Good Dog Training School" 
+          <Image
+            src={groupClass}
+            alt="Trainers in blue Good Dog shirts with their dogs in a park, next to the Good Dog Training School logo"
+            widths={[480, 768, 1100]}
+            sizes="(min-width: 960px) 896px, 100vw"
             class="w-full h-96 object-contain"
+            loading="eager"
+            fetchpriority="high"
           />
         </div>
         
@@ -87,10 +97,10 @@ import { Icon } from "astro-icon/components";
           </p>
           <div class="space-y-3">
             <p class="text-gray-700">
-              <strong>Phone:</strong> <a href="tel:858-735-8318" class="text-blue-600 hover:text-blue-800 font-semibold">858.735.8318</a>
+              <strong>Phone:</strong> <a href={`tel:${business.phone.tel}`} class="text-blue-600 hover:text-blue-800 font-semibold">{business.phone.display}</a>
             </p>
             <p class="text-gray-700">
-              <strong>Email:</strong> <a href="mailto:GoodDogTrainingSchool@gmail.com" class="text-blue-600 hover:text-blue-800 font-semibold">GoodDogTrainingSchool@gmail.com</a>
+              <strong>Email:</strong> <a href={`mailto:${business.email}`} class="text-blue-600 hover:text-blue-800 font-semibold break-all">{business.email}</a>
             </p>
           </div>
         </div>
@@ -104,6 +114,11 @@ import { Icon } from "astro-icon/components";
             <li>• Bring treats and a standard leash to each class</li>
           </ul>
         </div>
+
+        <p class="mt-8 text-gray-700">
+          See where classes meet on the <a href="/locations/" class="text-blue-600 hover:text-blue-800 font-semibold underline">locations page</a>.
+          Need one-on-one help with a specific problem? Try <a href="/private-classes/" class="text-blue-600 hover:text-blue-800 font-semibold underline">private lessons</a>.
+        </p>
       </div>
     </section>
   </Container>

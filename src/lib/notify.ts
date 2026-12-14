@@ -5,6 +5,19 @@ import { PRICE_PER_DOG, findClinic, findSlot, formatFull } from "../data/clinics
 const VENMO = "Lynne-Moore-16";
 const PAYPAL = "gooddogtrainingschool@gmail.com";
 
+/**
+ * Clinics are held at private homes, so addresses never go in the code or the public site.
+ * Set CLINIC_ADDRESSES as JSON on the server, e.g. {"2026-03-22": "123 Example Rd, Ramona"}.
+ */
+export function clinicAddress(date: string): string | undefined {
+  try {
+    const map = JSON.parse(env("CLINIC_ADDRESSES") ?? "{}") as Record<string, string>;
+    return typeof map[date] === "string" && map[date].trim() ? map[date].trim() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function describeBooking(b: Booking) {
   return {
     when: `${formatFull(b.date)} at ${findSlot(b.time)?.label ?? b.time}`,
@@ -27,7 +40,7 @@ function customerEmail(b: Booking): { subject: string; text: string } {
       `We've reserved your spot for rattlesnake avoidance training.`,
       ``,
       `Date and time: ${d.when}`,
-      `Location: ${d.location}`,
+      `Location: ${clinicAddress(b.date) ?? `${d.location} (we'll email you the exact address before the clinic)`}`,
       `Dog: ${b.dogName} (${b.numDogs} dog${b.numDogs > 1 ? "s" : ""})`,
       ``,
       pay,

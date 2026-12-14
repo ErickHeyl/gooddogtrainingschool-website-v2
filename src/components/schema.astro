@@ -1,44 +1,30 @@
 ---
-// LocalBusiness Schema for SEO
+// LocalBusiness structured data. Only confirmed facts from src/data/business.ts.
+// No opening hours, price range or map coordinates: none of those are confirmed.
+import { business, absoluteUrl } from "../data/business";
+
 const schema = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
-  "name": "Good Dog Training School",
-  "image": "https://gooddogtrainingschool.com/pictures/Logo color.png",
-  "description": "Professional dog training services in San Diego County including group classes, private lessons, and rattlesnake avoidance training.",
-  "address": {
+  "@id": `${business.url}/#business`,
+  name: business.name,
+  url: business.url,
+  logo: absoluteUrl("/logo.png"),
+  image: absoluteUrl("/og/default.jpg"),
+  description:
+    "Dog training in San Diego County: group classes in Poway, private lessons, and rattlesnake avoidance training.",
+  telephone: business.phone.tel,
+  email: business.email,
+  slogan: business.tagline,
+  founder: { "@type": "Person", name: business.founder },
+  address: {
     "@type": "PostalAddress",
-    "addressLocality": "Poway",
-    "addressRegion": "CA",
-    "addressCountry": "US"
+    addressLocality: business.city,
+    addressRegion: business.region,
+    addressCountry: "US",
   },
-  "geo": {
-    "@type": "GeoCoordinates",
-    "latitude": 32.9629,
-    "longitude": -117.0359
-  },
-  "url": "https://gooddogtrainingschool.com",
-  "telephone": "+1-858-205-6160",
-  "email": "lynne@gooddogtrainingschool.com",
-  "priceRange": "$$",
-  "openingHours": "Mo-Su",
-  "areaServed": {
-    "@type": "City",
-    "name": "San Diego County"
-  },
-  "serviceType": [
-    "Dog Training",
-    "Group Dog Training Classes",
-    "Private Dog Training",
-    "Rattlesnake Avoidance Training",
-    "Canine Behavior Training"
-  ],
-  "knowsAbout": [
-    "Dog Training",
-    "Animal Behavior",
-    "Positive Reinforcement",
-    "Snake Avoidance Training"
-  ]
+  areaServed: { "@type": "AdministrativeArea", name: business.areaServed },
+  knowsAbout: ["Dog training", "Positive reinforcement", "Rattlesnake avoidance training"],
 };
 ---
 

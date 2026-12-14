@@ -1,7 +1,14 @@
 ---
+import { business } from "../data/business";
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/container.astro";
 import { Icon } from "astro-icon/components";
+import { Image } from "astro:assets";
+import logo from "../assets/pictures/logo.png";
+import groupClass from "../assets/pictures/group-class.jpg";
+import trainersWithDogs from "../assets/pictures/trainers-with-dogs.jpg";
+import trainerWithSmallDog from "../assets/pictures/trainer-with-small-dog.jpg";
+import trainerHuggingDog from "../assets/pictures/trainer-hugging-dog.jpg";
 
 const services = [
   { 
@@ -30,7 +37,8 @@ const services = [
 
 <Layout 
   title="Home"
-  description="Good Dog Training School offers professional dog training in San Diego County. Group classes, private lessons, and rattlesnake avoidance training in Poway. Change the dog world, one owner at a time."
+  fullTitle="Dog Training in San Diego County | Good Dog Training School"
+  description="Positive-method dog training in San Diego County: group classes in Poway, private lessons at home or in a park, and rattlesnake avoidance clinics for dogs."
 >
   <Container>
     {/* Hero Section */}
@@ -42,7 +50,7 @@ const services = [
           </div>
         </div>
         <div class="mb-6 flex justify-center">
-          <img src="/pictures/Logo color.png" alt="Good Dog Training School - Professional Dog Training in San Diego County" class="h-32 w-auto" />
+          <Image src={logo} alt="" width={256} height={265} class="h-32 w-auto" loading="eager" fetchpriority="high" />
         </div>
         <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 text-blue-900 tracking-tight">
           Good Dog Training School
@@ -56,7 +64,7 @@ const services = [
         <div class="flex flex-wrap gap-4 justify-center">
           <a href="/contact" class="group px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 transition-all font-medium uppercase tracking-wider text-sm flex items-center gap-2 rounded-lg shadow-lg">
             Contact Us
-            <Icon name="mdi:arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            <Icon name="mdi:arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
           </a>
           <a href="/group-classes" class="px-8 py-4 border-2 border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white transition-all font-medium uppercase tracking-wider text-sm rounded-lg">
             View Classes
@@ -77,12 +85,12 @@ const services = [
           {services.map(service => (
             <a href={service.href} class="group relative overflow-hidden rounded-lg bg-white border-t-4 border-blue-600 p-8 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
               <div class="relative z-10">
-                <div class="bg-gradient-to-br {service.color} rounded-full w-16 h-16 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform shadow-lg">
-                  <Icon name={service.icon} class="w-8 h-8 text-white" />
+                <div class="bg-blue-600 rounded-full w-16 h-16 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform shadow-lg">
+                  <Icon name={service.icon} class="w-8 h-8 text-white" aria-hidden="true" />
                 </div>
                 <h3 class="text-2xl font-bold text-blue-900 mb-3">{service.title}</h3>
                 <p class="text-gray-600 leading-relaxed mb-4">{service.description}</p>
-                <span class="text-blue-600 font-semibold group-hover:text-blue-800">Learn More →</span>
+                <span class="text-blue-700 font-semibold group-hover:text-blue-900">Learn more<span class="sr-only"> about {service.title}</span> →</span>
               </div>
             </a>
           ))}
@@ -121,33 +129,17 @@ const services = [
           </div>
           
           <div class="grid grid-cols-2 gap-4">
-            <img 
-              src="/pictures/classWithLOGO.JPG" 
-              alt="Group dog training class at Good Dog Training School in Poway" 
-              class="rounded-lg shadow-lg object-cover h-64 w-full"
-            />
-            <img 
-              src="/pictures/GoodDog_01.jpg" 
-              alt="Professional dog trainer working with dogs in San Diego" 
-              class="rounded-lg shadow-lg object-cover h-64 w-full"
-            />
-            <img 
-              src="/pictures/GoodDog_06.jpg" 
-              alt="Well-trained dog after Good Dog Training School program" 
-              class="rounded-lg shadow-lg object-contain h-64 w-full bg-gray-100"
-            />
-            <img 
-              src="/pictures/GoodDog_08.jpg" 
-              alt="One-on-one dog training session in San Diego County" 
-              class="rounded-lg shadow-lg object-cover h-64 w-full"
-            />
+            <Image src={groupClass} alt="Trainers and dogs at a Good Dog group class, with the school logo" widths={[320, 640]} sizes="(min-width: 768px) 280px, 50vw" class="rounded-lg shadow-lg object-cover h-64 w-full" />
+            <Image src={trainersWithDogs} alt="Five trainers in blue Good Dog shirts standing on a lawn, each with a dog sitting beside them" widths={[320, 640]} sizes="(min-width: 768px) 280px, 50vw" class="rounded-lg shadow-lg object-cover h-64 w-full" />
+            <Image src={trainerWithSmallDog} alt="Trainer in a blue Good Dog shirt standing with a small tan dog sitting at her feet" widths={[320, 640]} sizes="(min-width: 768px) 280px, 50vw" class="rounded-lg shadow-lg object-contain h-64 w-full bg-gray-100" />
+            <Image src={trainerHuggingDog} alt="Trainer kneeling and hugging a tan dog that leans in to lick her face" widths={[320, 640]} sizes="(min-width: 768px) 280px, 50vw" class="rounded-lg shadow-lg object-cover h-64 w-full" />
           </div>
         </div>
       </div>
     </section>
 
     {/* CTA Section */}
-    <section class="py-24 bg-gradient-to-br from-blue-600 to-cyan-600">
+    <section class="py-24 bg-blue-700">
       <div class="max-w-4xl mx-auto px-4 text-center">
         <h2 class="font-bold text-4xl md:text-5xl text-white mb-6 tracking-tight">Ready to Get Started?</h2>
         <p class="text-xl text-blue-50 mb-10 max-w-2xl mx-auto leading-relaxed">
@@ -156,18 +148,18 @@ const services = [
         </p>
         <div class="flex flex-wrap gap-4 justify-center">
           <a 
-            href="tel:858-735-8318" 
+            href={`tel:${business.phone.tel}`} 
             class="inline-flex items-center gap-2 px-10 py-5 bg-white text-blue-700 hover:bg-gray-100 transition-all font-bold uppercase tracking-wider text-sm group rounded-lg shadow-lg"
           >
-            <Icon name="mdi:phone" class="w-5 h-5" />
-            Call: 858.735.8318
+            <Icon name="mdi:phone" class="w-5 h-5" aria-hidden="true" />
+            Call: {business.phone.display}
           </a>
           <a 
             href="/contact" 
             class="inline-flex items-center gap-2 px-10 py-5 border-2 border-white text-white hover:bg-white hover:text-blue-700 transition-all font-bold uppercase tracking-wider text-sm group rounded-lg"
           >
             Contact Us
-            <Icon name="mdi:arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            <Icon name="mdi:arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
           </a>
         </div>
       </div>

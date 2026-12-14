@@ -93,3 +93,16 @@ export function formatShort(iso: string): string {
     timeZone: "UTC",
   });
 }
+
+/** ISO 8601 date-time in San Diego local time, e.g. "2026-03-22T08:00:00-07:00". */
+export function sanDiegoDateTime(iso: string, time: string): string {
+  const noonUtc = new Date(`${iso}T12:00:00Z`);
+  const tz = new Intl.DateTimeFormat("en-US", { timeZone: TZ, timeZoneName: "longOffset" })
+    .formatToParts(noonUtc)
+    .find((p) => p.type === "timeZoneName")?.value; // "GMT-07:00"
+  const offset = tz?.replace("GMT", "") || "-08:00";
+  return `${iso}T${time}:00${offset}`;
+}
+
+/** Clinics on or after today (San Diego time). */
+export const upcomingClinics = (now: Date = new Date()) => clinics.filter((c) => c.date >= todayInSanDiego(now));

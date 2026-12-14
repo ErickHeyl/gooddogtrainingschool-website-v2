@@ -1,7 +1,13 @@
 ---
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/container.astro";
+import Breadcrumbs from "@components/breadcrumbs.astro";
+import { Image } from "astro:assets";
+import heroPhoto from "../assets/pictures/rattlesnake-hero.jpg";
+import { business, absoluteUrl } from "../data/business";
 import {
+  upcomingClinics,
+  sanDiegoDateTime,
   clinics,
   CLINIC_SEASON,
   PRICE_PER_DOG,
@@ -15,25 +21,57 @@ import {
 // Build-time value; the script at the bottom re-checks against the visitor's date.
 const next = nextClinic();
 const plateDate = next ? `${formatShort(next.date)} · ${next.location}` : `${CLINIC_SEASON + 1} dates coming soon`;
+// Event structured data for clinics that haven't happened yet (none once the season is over).
+const lastSlotEnd = "15:30";
+const eventSchema = upcomingClinics().map((c) => ({
+  "@context": "https://schema.org",
+  "@type": "Event",
+  name: `Rattlesnake Avoidance Clinic for Dogs (${c.location})`,
+  description: "Rattlesnake avoidance training session for dogs. Sessions last 30–45 minutes per dog; choose a time slot when you register.",
+  startDate: sanDiegoDateTime(c.date, "08:00"),
+  endDate: sanDiegoDateTime(c.date, lastSlotEnd),
+  eventStatus: "https://schema.org/EventScheduled",
+  eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+  location: {
+    "@type": "Place",
+    name: `Private home in ${c.location}`,
+    address: { "@type": "PostalAddress", addressLocality: c.location, addressRegion: "CA", addressCountry: "US" },
+  },
+  image: [absoluteUrl("/og/rattlesnake.jpg")],
+  organizer: { "@type": "Organization", name: business.name, url: business.url },
+  offers: {
+    "@type": "Offer",
+    price: PRICE_PER_DOG,
+    priceCurrency: "USD",
+    url: absoluteUrl("/register/"),
+    availability: "https://schema.org/InStock",
+  },
+}));
 const barDate = next ? `Next: ${formatShort(next.date)}` : `${CLINIC_SEASON + 1} dates coming soon`;
 ---
 
 <Layout
-  title="Rattlesnake Avoidance"
-  description="Rattlesnake avoidance training for dogs in San Diego. 2026 clinics March-September. Protect your dog with proven snake aversion techniques. Register via SignUpGenius and PayPal/Venmo."
+  title="Rattlesnake Avoidance Training for Dogs"
+  description={`Rattlesnake avoidance clinics for dogs in Ramona and Poway, March–September ${CLINIC_SEASON}. ${PRICE_PER_DOG} per dog. Pick a time online and pay by Venmo or PayPal.`}
+  image="/og/rattlesnake.jpg"
+  imageAlt="Coiled rattlesnake on sandy ground"
+  schema={eventSchema}
 >
   <div id="ra-page">
     <!-- Hero: full-width photo with headline and next-clinic sign plate -->
     <section class="relative isolate flex min-h-[440px] items-end overflow-hidden md:min-h-[520px]">
-      <img
-        src="/pictures/raBackground.jpg"
-        alt="Rattlesnake avoidance training for dogs in San Diego County"
+      <Image
+        src={heroPhoto}
+        alt="Coiled rattlesnake on sandy ground, flicking its tongue"
+        widths={[640, 1024, 1600]}
+        sizes="100vw"
         class="absolute inset-0 -z-10 h-full w-full object-cover object-[60%_40%]"
-        style="content-visibility: visible;"
+        loading="eager"
         fetchpriority="high"
       />
       <div class="absolute inset-0 -z-10 bg-gradient-to-t from-gray-950/90 via-gray-950/55 to-gray-950/0"></div>
       <div class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 pb-10 pt-32 md:pb-12">
+        <Breadcrumbs items={[{ label: "Rattlesnake Avoidance", href: "/rattlesnake-avoidance/" }]} tone="light" />
         <h1 class="text-4xl font-bold text-white md:text-6xl">Rattlesnake Avoidance Training</h1>
         <p class="max-w-2xl text-xl text-blue-50">
           Protect your dog with specialized rattlesnake avoidance training
@@ -56,13 +94,13 @@ const barDate = next ? `Next: ${formatShort(next.date)}` : `${CLINIC_SEASON + 1}
       <div class="mx-auto grid max-w-6xl gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 lg:py-16">
         <!-- Clinic list: first on phones, sticky right column on desktop -->
         <aside class="self-start lg:sticky lg:top-6 lg:order-last">
-          <div class="rounded-lg bg-blue-600 p-6 text-white">
+          <div class="rounded-lg bg-blue-700 p-6 text-white">
             <h2 class="mb-4 text-2xl font-bold">{CLINIC_SEASON} Clinic Dates</h2>
             <ul class="mb-6 space-y-2">
               {
                 clinics.map((c) => (
                   <li
-                    class="flex items-center justify-between gap-3 rounded-lg bg-white/10 px-4 py-2"
+                    class="flex items-center justify-between gap-3 rounded-lg bg-blue-800 px-4 py-2"
                     data-clinic-date={c.date}
                   >
                     <span class="text-lg font-semibold">{formatLong(c.date)}</span>
@@ -142,6 +180,11 @@ const barDate = next ? `Next: ${formatShort(next.date)}` : `${CLINIC_SEASON + 1}
               rattlesnake bite can take up to 30 minutes to develop, dogs don't associate them with
               the bite. The method used by Good Dog Training School to teach dogs to avoid
               rattlesnakes incorporates immediate feedback when the dog encounters the snake.
+            </p>
+
+            <p class="mb-6 text-lg leading-relaxed text-gray-700">
+              Clinics are held at private homes in Ramona and Poway; see the
+              <a href="/locations/" class="font-semibold text-blue-700 underline hover:text-blue-900">locations page</a> for details.
             </p>
 
             <p class="mb-8 text-lg leading-relaxed text-gray-700">
@@ -240,6 +283,7 @@ const barDate = next ? `Next: ${formatShort(next.date)}` : `${CLINIC_SEASON + 1}
                 title="Rattlesnake Avoidance Training"
                 frameborder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                loading="lazy"
                 allowfullscreen></iframe>
             </div>
           </div>

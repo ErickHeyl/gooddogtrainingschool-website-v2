@@ -5,7 +5,8 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter Variable", "Inter", ...defaultTheme.fontFamily.sans],
+        // Self-hosted via @fontsource-variable/outfit (see DESIGN.md).
+        sans: ["Outfit Variable", "Outfit", ...defaultTheme.fontFamily.sans],
       },
     },
   },

@@ -1,88 +1,84 @@
 ---
+import { Image } from "astro:assets";
 import Container from "@components/container.astro";
-import Link from "@components/ui/link.astro";
-import Dropdown from "./dropdown.astro";
 import { Astronav, MenuItems, MenuIcon } from "astro-navbar";
+import logo from "../../assets/pictures/logo.png";
 
 const menuitems = [
-  {
-    title: "Home",
-    path: "/",
-    children: undefined,
-  },
-  {
-    title: "Locations",
-    path: "/locations",
-    children: undefined,
-  },
-  {
-    title: "Group Classes",
-    path: "/group-classes",
-    children: undefined,
-  },
-  {
-    title: "Private Classes",
-    path: "/private-classes",
-    children: undefined,
-  },
-  {
-    title: "Rattlesnake Avoidance",
-    path: "/rattlesnake-avoidance",
-    children: undefined,
-  },
-  {
-    title: "Contact",
-    path: "/contact",
-    children: undefined,
-  },
+  { title: "Home", path: "/" },
+  { title: "Locations", path: "/locations" },
+  { title: "Group Classes", path: "/group-classes" },
+  { title: "Private Classes", path: "/private-classes" },
+  { title: "Rattlesnake Avoidance", path: "/rattlesnake-avoidance" },
+  { title: "Contact", path: "/contact" },
 ];
+
+const current = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isCurrent = (path: string) =>
+  path === "/" ? current === "/" : current === path || (path === "/rattlesnake-avoidance" && current === "/register");
 ---
 
 <Container>
   <header class="flex flex-col lg:flex-row justify-between items-center my-8 py-4">
     <Astronav>
       <div class="flex w-full lg:w-auto items-center justify-between">
-        <a href="/" class="flex items-center gap-3">
-          <img src="/pictures/Logo color.png" alt="Good Dog Training School" class="h-12 w-auto" />
-          <span class="font-bold text-blue-900 uppercase tracking-widest text-lg hidden sm:inline">Good Dog Training School</span>
+        <a href="/" class="flex items-center gap-3" aria-label="Good Dog Training School, home">
+          <Image src={logo} alt="" width={96} height={99} class="h-12 w-auto" loading="eager" />
+          <span class="font-bold text-blue-900 uppercase tracking-widest text-lg hidden sm:inline" aria-hidden="true">
+            Good Dog Training School
+          </span>
         </a>
-        <div class="block lg:hidden">
-          <MenuIcon class="w-4 h-4 text-blue-900" />
+        <div class="block lg:hidden text-blue-900">
+          <MenuIcon class="w-6 h-6" />
         </div>
       </div>
       <MenuItems class="hidden w-full lg:w-auto mt-2 lg:flex lg:mt-0">
-        <ul class="flex flex-col lg:flex-row lg:gap-8">
-          {
-            menuitems.map((item, index) => (
-              <>
-                {item.children && (
-                  <Dropdown
-                    title={item.title}
-                    children={item.children}
-                    lastItem={index === menuitems.length - 1}
-                  />
-                )}
-
-                {!item.children && (
-                  <li>
-                    <a
-                      href={item.path}
-                      class="flex lg:px-0 py-2 text-gray-700 hover:text-gray-900 transition uppercase text-sm tracking-wider font-light">
-                      {item.title}
-                    </a>
-                  </li>
-                )}
-              </>
-            ))
-          }
-        </ul>
-        <div class="lg:hidden flex items-center mt-3 gap-4">
-        </div>
+        <nav aria-label="Main">
+          <ul class="flex flex-col lg:flex-row lg:gap-8" id="main-menu">
+            {
+              menuitems.map((item) => (
+                <li>
+                  <a
+                    href={item.path}
+                    aria-current={isCurrent(item.path) ? "page" : undefined}
+                    class:list={[
+                      "flex lg:px-0 py-3 lg:py-2 transition uppercase text-sm tracking-wider",
+                      isCurrent(item.path)
+                        ? "text-blue-900 font-semibold"
+                        : "text-gray-700 hover:text-gray-900 font-light",
+                    ]}
+                  >
+                    {item.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
       </MenuItems>
     </Astronav>
-    <div>
-      <div class="hidden lg:flex items-center gap-4">
-      </div>
-    </div>
   </header>
 </Container>
+
+<style is:global>
+  /* Give the mobile menu button a 44px tap target. */
+  #astronav-menu {
+    padding: 10px;
+    margin: -10px;
+    border-radius: 8px;
+  }
+</style>
+
+<script>
+  // Tell assistive tech whether the mobile menu is open.
+  // astro-navbar clones the button on load, so listen on the document instead of the button.
+  const initial = document.getElementById("astronav-menu");
+  initial?.setAttribute("aria-controls", "main-menu");
+  initial?.setAttribute("aria-expanded", "false");
+  document.addEventListener("click", (e) => {
+    const button = (e.target as Element | null)?.closest?.("#astronav-menu");
+    if (!button) return;
+    const open = button.getAttribute("aria-expanded") === "true";
+    button.setAttribute("aria-expanded", String(!open));
+  });
+</script>

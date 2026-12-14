@@ -1,0 +1,54 @@
+---
+// Visible breadcrumb trail plus BreadcrumbList structured data.
+// Pass the trail after Home; the last item is the current page.
+import { absoluteUrl } from "../data/business";
+
+export interface Props {
+  items: { label: string; href: string }[];
+  /** "light" for use over a dark photo. */
+  tone?: "dark" | "light";
+}
+
+const { items, tone = "dark" } = Astro.props;
+const trail = [{ label: "Home", href: "/" }, ...items];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: trail.map((t, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: t.label,
+    item: absoluteUrl(t.href),
+  })),
+};
+
+const linkClass = tone === "light" ? "text-blue-50 hover:text-white underline-offset-4 hover:underline" : "text-blue-700 hover:text-blue-900 underline-offset-4 hover:underline";
+const textClass = tone === "light" ? "text-white" : "text-gray-600";
+---
+
+<nav aria-label="Breadcrumb" class="text-sm">
+  <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+    {
+      trail.map((t, i) => (
+        <li class="flex items-center gap-2">
+          {i > 0 && (
+            <span aria-hidden="true" class={tone === "light" ? "text-blue-100" : "text-gray-400"}>
+              /
+            </span>
+          )}
+          {i === trail.length - 1 ? (
+            <span aria-current="page" class={textClass}>
+              {t.label}
+            </span>
+          ) : (
+            <a href={t.href} class={linkClass}>
+              {t.label}
+            </a>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

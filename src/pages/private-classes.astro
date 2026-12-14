@@ -1,21 +1,31 @@
 ---
+import { business } from "../data/business";
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/container.astro";
-import { Icon } from "astro-icon/components";
+import { Image } from "astro:assets";
+import Breadcrumbs from "@components/breadcrumbs.astro";
+import privateLesson from "../assets/pictures/private-lesson.jpg";
 ---
 
 <Layout 
-  title="Private Classes"
-  description="Personal one-on-one dog training in San Diego. Custom behavior training, obedience lessons, and problem-solving. $80/hour with free consultation for rescued dogs. Experienced trainer Lynne Moore."
+  title="Private Dog Training Lessons"
+  description="One-on-one dog training at your home or a nearby park anywhere in San Diego County, $80 per hour. Help with barking, jumping, leash pulling, fear and more."
+  image="/og/private-classes.jpg"
+  imageAlt="Trainer kneeling and hugging a tan dog"
 >
   <Container>
     <section class="py-16">
       <div class="max-w-4xl mx-auto">
+        <div class="mb-6"><Breadcrumbs items={[{ label: "Private Classes", href: "/private-classes/" }]} /></div>
         <div class="mb-8 rounded-lg overflow-hidden shadow-xl bg-gray-100">
-          <img 
-            src="/pictures/privateClassesSquare.jpg" 
-            alt="Private one-on-one dog training lessons in San Diego with professional trainer" 
+          <Image
+            src={privateLesson}
+            alt="Trainer in a blue Good Dog shirt kneeling and hugging a tan dog"
+            widths={[480, 664]}
+            sizes="(min-width: 960px) 664px, 100vw"
             class="w-full h-96 object-contain"
+            loading="eager"
+            fetchpriority="high"
           />
         </div>
         
@@ -43,7 +53,7 @@ import { Icon } from "astro-icon/components";
           <h2 class="text-2xl font-bold text-blue-900 mb-4">Schedule a Private Lesson</h2>
           <p class="text-lg text-gray-700 mb-6 leading-relaxed">
             If you have special needs or your dog is exhibiting problem behavior, call our
-            number, <a href="tel:858-735-8318" class="text-blue-600 hover:text-blue-800 font-semibold">858.735.8318</a>, 
+            number, <a href={`tel:${business.phone.tel}`} class="text-blue-600 hover:text-blue-800 font-semibold">{business.phone.display}</a>, 
             and schedule a private lesson in your home or a nearby public park. We can train you how to specifically 
             interact with your dog to correct the problem behavior. Good Dog Training School serves all of San Diego County.
           </p>
@@ -52,22 +62,22 @@ import { Icon } from "astro-icon/components";
             <p class="text-gray-700">Lessons available in your home or at a nearby public park</p>
           </div>
           <a 
-            href="tel:858-735-8318"
+            href={`tel:${business.phone.tel}`}
             class="inline-block px-8 py-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold text-lg"
           >
-            Call (858) 735-8318 to Schedule
+            Call {business.phone.display} to Schedule
           </a>
         </div>
 
         <div class="bg-gradient-to-r from-green-50 to-emerald-50 border-l-4 border-green-600 p-8 rounded-lg mb-12">
-          <h2 class="text-2xl font-bold text-green-900 mb-4">🎉 Free Private Consultation Upon Class Registration</h2>
+          <h2 class="text-2xl font-bold text-green-900 mb-4"><span aria-hidden="true">🎉 </span>Free Private Consultation Upon Class Registration</h2>
           <p class="text-lg text-gray-800 mb-4 leading-relaxed">
             Congratulations! You've just rescued a dog. Now what? Sign up for one of our
-            classes and receive a free private consultation! Good Dog Training School wants to
+            <a href="/group-classes/" class="text-green-700 hover:text-green-900 font-semibold underline">group classes</a> and receive a free private consultation! Good Dog Training School wants to
             promote dog rescues, so we've added this free consultation!
           </p>
           <p class="text-gray-800">
-            Just call our number, <a href="tel:858-735-8318" class="text-green-700 hover:text-green-900 font-semibold">858.735.8318</a> and 
+            Just call our number, <a href={`tel:${business.phone.tel}`} class="text-green-700 hover:text-green-900 font-semibold">{business.phone.display}</a> and 
             we'll be happy to schedule your lesson. <span class="font-semibold">Proof of adoption required.</span>
           </p>
         </div>
@@ -152,10 +162,10 @@ import { Icon } from "astro-icon/components";
           </p>
           <div class="space-y-3">
             <p class="text-gray-700">
-              <strong>Phone:</strong> <a href="tel:858-735-8318" class="text-blue-600 hover:text-blue-800 font-semibold">858.735.8318</a>
+              <strong>Phone:</strong> <a href={`tel:${business.phone.tel}`} class="text-blue-600 hover:text-blue-800 font-semibold">{business.phone.display}</a>
             </p>
             <p class="text-gray-700">
-              <strong>Email:</strong> <a href="mailto:GoodDogTrainingSchool@gmail.com" class="text-blue-600 hover:text-blue-800 font-semibold">GoodDogTrainingSchool@gmail.com</a>
+              <strong>Email:</strong> <a href={`mailto:${business.email}`} class="text-blue-600 hover:text-blue-800 font-semibold">{business.email}</a>
             </p>
           </div>
         </div>

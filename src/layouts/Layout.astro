@@ -3,80 +3,112 @@ import { SEO } from "astro-seo";
 import Footer from "@components/footer.astro";
 import Navbar from "@components/navbar/navbar.astro";
 import Schema from "@components/schema.astro";
-import "@fontsource-variable/inter/index.css";
-import landingImage from "assets/dean-landing-no-bg.png";
+import "@fontsource-variable/outfit/wght.css";
+import outfitWoff2 from "@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url";
+import { business, absoluteUrl } from "../data/business";
 
 export interface Props {
+  /** Page name; " | Good Dog Training School" is appended. */
   title: string;
-  description?: string;
-  /** Keep this page out of search results (admin pages). */
+  /** Use this exact title instead (home page). */
+  fullTitle?: string;
+  /** 120–160 characters, true to the page. */
+  description: string;
+  /** Share image path under /public, e.g. "/og/rattlesnake.jpg". */
+  image?: string;
+  imageAlt?: string;
+  /** Keep this page out of search results (admin, 404). */
   noindex?: boolean;
+  /** Extra JSON-LD objects for this page. */
+  schema?: Record<string, unknown>[];
 }
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
+const {
+  title,
+  fullTitle,
+  description,
+  image = "/og/default.jpg",
+  imageAlt = "Good Dog Training School trainers with their dogs",
+  noindex = false,
+  schema = [],
+} = Astro.props;
 
-const resolvedImageWithDomain = new URL(
-  "/opengraph.jpg",
-  Astro.site
-).toString();
-
-const { title, description, noindex = false } = Astro.props;
-
-const makeTitle = title ? `${title} - Good Dog Training School` : "Good Dog Training School - San Diego Dog Training";
-const makeDescription = description || "Good Dog Training School - Professional dog training and rattlesnake avoidance in San Diego County. Group classes, private lessons, and snake aversion training.";
+// Canonical URLs always end in "/" to match the sitemap.
+const path = Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const canonicalURL = absoluteUrl(path);
+const pageTitle = fullTitle ?? `${title} | ${business.name}`;
+const imageURL = absoluteUrl(image);
 ---
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1e3a8a" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href={outfitWoff2} as="font" type="font/woff2" crossorigin />
     <meta name="generator" content={Astro.generator} />
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- <link rel="preload" as="image" href={src} alt="Hero" /> -->
     <SEO
-      title={makeTitle}
-      description={makeDescription}
+      title={pageTitle}
+      description={description}
       canonical={canonicalURL}
       noindex={noindex}
       nofollow={noindex}
       openGraph={{
-        basic: {
-          url: canonicalURL,
-          type: "website",
-          title: makeTitle,
-          image: resolvedImageWithDomain,
-        },
-        image: {
-          src: landingImage,
-        },
+        basic: { url: canonicalURL, type: "website", title: pageTitle, image: imageURL },
+        image: { width: 1200, height: 630, alt: imageAlt, type: "image/jpeg" },
+        optional: { siteName: business.name, description, locale: "en_US" },
       }}
+      twitter={{ card: "summary_large_image", title: pageTitle, description, image: imageURL, imageAlt }}
     />
-  </head>
-  <body class="bg-white text-gray-900" style="font-family: 'Outfit', sans-serif;">
     <Schema />
+    {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+  </head>
+  <body class="bg-white font-sans text-gray-900">
+    <a
+      href="#main"
+      class="sr-only z-50 rounded-lg bg-blue-900 px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+    >
+      Skip to main content
+    </a>
     <Navbar />
-    <slot />
+    <main id="main" tabindex="-1" class="focus:outline-none">
+      <slot />
+    </main>
     <Footer />
     <style is:global>
-      /* Improve Page speed */
-      /* https://css-tricks.com/almanac/properties/c/content-visibility/ */
-      img {
-        content-visibility: auto;
-      }
-      
       body {
-        background-color: #ffffff;
         color: #1a1a1a;
-        font-family: 'Outfit', sans-serif;
         letter-spacing: 0.02em;
       }
-      
+
       h1, h2, h3, h4, h5, h6 {
         font-weight: 500;
         letter-spacing: 0.01em;
+      }
+
+      /* Visible keyboard focus everywhere, without changing mouse clicks. */
+      a:focus-visible,
+      button:focus-visible,
+      summary:focus-visible,
+      [tabindex]:not([tabindex="-1"]):focus-visible {
+        outline: 3px solid #2563eb;
+        outline-offset: 2px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
       }
     </style>
   </body>
