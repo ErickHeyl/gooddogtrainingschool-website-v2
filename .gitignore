@@ -24,3 +24,9 @@ pnpm-debug.log*
 
 # macOS-specific files
 .DS_Store
+
+# local databases and test output
+.data/
+.vercel/
+test-results/
+playwright-report/

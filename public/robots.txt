@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /rattlesnake-admin
+Disallow: /api/
 
 Sitemap: https://gooddogtrainingschool.com/sitemap-index.xml

@@ -1,10 +1,26 @@
 ---
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/container.astro";
-import bookingsData from "../../data/rattlesnake_bookings.json";
+import {
+  clinics,
+  slots,
+  PRICE_PER_DOG,
+  CAPACITY_PER_SLOT,
+  CLINIC_SEASON,
+  formatFull,
+} from "../data/clinics";
+
+// Schedule data only. Who has booked is fetched from /api/availability as counts, never names.
+const trainingDates = clinics.map((c) => ({
+  date: c.date,
+  displayDate: formatFull(c.date),
+  location: c.location,
+}));
+const timeSlots = slots.map((s) => ({ time: s.label, value: s.value }));
+const nextSeason = CLINIC_SEASON + 1;
 ---
 
-<Layout 
+<Layout
   title="Rattlesnake Avoidance Training - Registration"
   description="Register for 2026 Rattlesnake Avoidance Training clinics in San Diego. Choose your date, time, and location."
 >
@@ -16,22 +32,22 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
             Rattlesnake Avoidance Training Registration
           </h1>
           <p class="text-xl text-gray-600 mb-6">
-            Select your preferred date, location, and time slot for 2026 training
+            Select your preferred date, location, and time slot for {CLINIC_SEASON} training
           </p>
-          
+
           <!-- Rattlesnake Warning Images -->
           <div class="grid md:grid-cols-2 gap-6 mb-8 max-w-3xl mx-auto">
             <div class="rounded-lg overflow-hidden shadow-xl">
-              <img 
-                src="/pictures/scaryRattlesnake.jpg" 
-                alt="Rattlesnake - protect your dog with our training" 
+              <img
+                src="/pictures/scaryRattlesnake.jpg"
+                alt="Rattlesnake - protect your dog with our training"
                 class="w-full h-64 object-cover"
               />
             </div>
             <div class="rounded-lg overflow-hidden shadow-xl">
-              <img 
-                src="/pictures/rattle1.jpg" 
-                alt="Rattlesnake avoidance training saves lives" 
+              <img
+                src="/pictures/rattle1.jpg"
+                alt="Rattlesnake avoidance training saves lives"
                 class="w-full h-64 object-cover"
               />
             </div>
@@ -39,14 +55,14 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
 
           <div class="bg-red-50 border-l-4 border-red-600 p-4 inline-block text-left max-w-2xl mb-6">
             <p class="text-sm text-gray-800">
-              <strong class="text-red-700">⚠️ Protect Your Dog:</strong> Rattlesnake encounters are common in San Diego County. 
+              <strong class="text-red-700">⚠️ Protect Your Dog:</strong> Rattlesnake encounters are common in San Diego County.
               Our training teaches your dog to recognize and avoid these dangerous snakes.
             </p>
           </div>
 
           <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 inline-block text-left max-w-2xl">
             <p class="text-sm text-gray-700">
-              <strong>Important:</strong> After selecting a time slot and submitting your information, 
+              <strong>Important:</strong> After selecting a time slot and submitting your information,
               you will need to complete payment via Venmo (Lynne-Moore-16) or PayPal to confirm your registration.
             </p>
           </div>
@@ -55,8 +71,12 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
         <!-- Date Selection Grid -->
         <div id="date-selection" class="mb-12">
           <h2 class="text-2xl font-bold text-blue-900 mb-6">Step 1: Select Your Date & Location</h2>
+          <div id="availability-status" class="mb-4" role="status" aria-live="polite"></div>
           <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4" id="date-grid">
-            <!-- Dates will be populated by JavaScript -->
+            <!-- Loading skeletons, replaced once availability arrives -->
+            {trainingDates.map(() => (
+              <div class="h-40 rounded-lg bg-gray-100 animate-pulse motion-reduce:animate-none" aria-hidden="true"></div>
+            ))}
           </div>
         </div>
 
@@ -65,10 +85,11 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
           <h2 class="text-2xl font-bold text-blue-900 mb-4">Step 2: Select Your Time Slot</h2>
           <div class="bg-blue-50 p-6 rounded-lg mb-6">
             <p class="text-lg font-semibold text-blue-900" id="selected-date-display"></p>
-            <button onclick="resetSelection()" class="text-sm text-blue-600 hover:text-blue-800 underline mt-2">
+            <button type="button" onclick="resetSelection()" class="text-sm text-blue-600 hover:text-blue-800 underline mt-2">
               Change Date
             </button>
           </div>
+          <div id="slot-error" class="hidden max-w-2xl mx-auto mb-4 p-4 bg-red-50 border-l-4 border-red-600 rounded text-red-700" role="alert"></div>
           <div class="max-w-2xl mx-auto space-y-0" id="time-slots-grid">
             <!-- Time slots will be populated by JavaScript -->
             <!-- Registration form will be inserted inline after clicked slot -->
@@ -78,26 +99,15 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
         <!-- Success Message -->
         <div id="success-message" class="hidden">
           <div class="max-w-2xl mx-auto bg-green-50 border-2 border-green-500 rounded-lg p-8 text-center">
-            <div class="text-6xl mb-4">✓</div>
-            <h2 class="text-3xl font-bold text-green-900 mb-4">Registration Submitted!</h2>
+            <div class="text-6xl mb-4" aria-hidden="true">✓</div>
+            <h2 class="text-3xl font-bold text-green-900 mb-4" tabindex="-1" id="success-heading">Registration Submitted!</h2>
             <div class="bg-white p-6 rounded-lg mb-6 text-left">
               <h3 class="font-semibold text-gray-900 mb-3">Your Booking Details:</h3>
               <div id="confirmation-details" class="space-y-2 text-gray-700"></div>
             </div>
-            <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6 text-left">
-              <h3 class="font-semibold text-yellow-900 mb-2">Important - Complete Payment:</h3>
-              <p class="text-sm text-gray-700 mb-3">
-                Your registration is not complete until payment is received. Please pay now:
-              </p>
-              <div class="space-y-2 text-sm">
-                <p><strong>VENMO:</strong> Lynne-Moore-16</p>
-                <p><strong>PayPal:</strong> (Check email for payment link)</p>
-              </div>
-            </div>
-            <p class="text-gray-600 mb-4">
-              A confirmation email has been sent to your email address with payment instructions.
-            </p>
+            <p class="text-gray-600 mb-4" id="email-note"></p>
             <button
+              type="button"
               onclick="location.reload()"
               class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors"
             >
@@ -112,60 +122,29 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
 
 <style is:global>
   @keyframes pendingPulse {
-    0%, 100% { 
+    0%, 100% {
       border-color: rgba(37, 99, 235, 1);
     }
-    50% { 
+    50% {
       border-color: rgba(37, 99, 235, 0.3);
     }
   }
-  
+
   .pending-slot {
     animation: pendingPulse 2.5s ease-in-out infinite !important;
     display: inline-block !important;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pending-slot { animation: none !important; }
+  }
 </style>
 
-<script define:vars={{ bookingsData }}>
-  // 2026 Training Dates and Locations
-  const trainingDates = [
-    { date: '2026-03-22', displayDate: 'March 22, 2026', location: 'Ramona', day: 'Sunday' },
-    { date: '2026-04-19', displayDate: 'April 19, 2026', location: 'Poway', day: 'Sunday' },
-    { date: '2026-05-17', displayDate: 'May 17, 2026', location: 'Ramona', day: 'Sunday' },
-    { date: '2026-06-14', displayDate: 'June 14, 2026', location: 'Poway', day: 'Sunday' },
-    { date: '2026-06-28', displayDate: 'June 28, 2026', location: 'Ramona', day: 'Sunday' },
-    { date: '2026-07-19', displayDate: 'July 19, 2026', location: 'Ramona', day: 'Sunday' },
-    { date: '2026-08-16', displayDate: 'August 16, 2026', location: 'Ramona', day: 'Sunday' },
-    { date: '2026-09-13', displayDate: 'September 13, 2026', location: 'Ramona', day: 'Sunday' },
-  ];
-
-  // Pricing per dog
-  const PRICE_PER_DOG = 100; // $100 per dog
-
-  // Time slots for each date (typically 30-minute sessions)
-  const timeSlots = [
-    { time: '8:00 AM', value: '08:00' },
-    { time: '8:30 AM', value: '08:30' },
-    { time: '9:00 AM', value: '09:00' },
-    { time: '9:30 AM', value: '09:30' },
-    { time: '10:00 AM', value: '10:00' },
-    { time: '10:30 AM', value: '10:30' },
-    { time: '11:00 AM', value: '11:00' },
-    { time: '11:30 AM', value: '11:30' },
-    { time: '12:00 PM', value: '12:00' },
-    { time: '12:30 PM', value: '12:30' },
-    { time: '1:00 PM', value: '13:00' },
-    { time: '1:30 PM', value: '13:30' },
-    { time: '2:00 PM', value: '14:00' },
-    { time: '2:30 PM', value: '14:30' },
-    { time: '3:00 PM', value: '15:00' },
-  ];
-
-  // Load bookings from server data
-  let bookings = JSON.parse(JSON.stringify(bookingsData));
-
-  // Maximum slots per time window
-  const MAX_SLOTS_PER_TIME = 5;
+<script define:vars={{ trainingDates, timeSlots, PRICE_PER_DOG, MAX_SLOTS_PER_TIME: CAPACITY_PER_SLOT, nextSeason }}>
+  // Dogs booked per date/slot, loaded from the server: { "2026-03-22": { "08:00": 3 } }
+  let booked = {};
+  // Which dates are still open for registration
+  let openDates = {};
 
   // Selected booking details
   let selectedBooking = {
@@ -178,13 +157,45 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
 
   // Track currently open slot
   let currentlyOpenSlot = null;
-  
+
   // Track pending dog count for visual preview
   let pendingDogCount = 1;
 
+  // Escape anything that came from a person before putting it into HTML.
+  function esc(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function setStatus(html) {
+    document.getElementById('availability-status').innerHTML = html;
+  }
+
+  async function loadAvailability() {
+    const res = await fetch('/api/availability', { headers: { Accept: 'application/json' } });
+    if (!res.ok) throw new Error('availability ' + res.status);
+    const data = await res.json();
+    booked = {};
+    openDates = {};
+    data.clinics.forEach((c) => {
+      booked[c.date] = c.booked || {};
+      openDates[c.date] = c.open;
+    });
+  }
+
   // Initialize the page
-  function init() {
-    renderDateGrid();
+  async function init() {
+    try {
+      await loadAvailability();
+      setStatus('');
+      renderDateGrid();
+    } catch (err) {
+      document.getElementById('date-grid').innerHTML = '';
+      setStatus(`
+        <div class="p-4 bg-red-50 border-l-4 border-red-600 rounded text-red-700">
+          We couldn't load open time slots. Check your connection and
+          <button type="button" class="underline font-semibold" onclick="location.reload()">try again</button>.
+        </div>`);
+    }
   }
 
   // Render the date selection grid
@@ -192,38 +203,43 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
     const dateGrid = document.getElementById('date-grid');
     dateGrid.innerHTML = '';
 
+    const anyOpen = trainingDates.some((d) => openDates[d.date]);
+    if (!anyOpen) {
+      setStatus(`
+        <div class="p-4 bg-blue-50 border-l-4 border-blue-600 rounded text-blue-900">
+          Registration for these dates is closed. ${nextSeason} clinic dates are coming soon.
+        </div>`);
+    }
+
     trainingDates.forEach((dateInfo) => {
+      const isOpen = !!openDates[dateInfo.date];
       const availableSlots = getAvailableSlots(dateInfo.date);
       const totalSlots = timeSlots.length;
-      const bookedSlots = totalSlots - availableSlots;
 
-      const dateCard = document.createElement('div');
-      dateCard.className = 'bg-white p-6 rounded-lg shadow-md border-2 border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition-all transform hover:scale-105';
-      dateCard.style.cursor = 'pointer';
+      const dateCard = document.createElement('button');
+      dateCard.type = 'button';
+      dateCard.setAttribute('data-date', dateInfo.date);
+      dateCard.className = 'w-full bg-white p-6 rounded-lg shadow-md border-2 border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition-all transform hover:scale-105 motion-reduce:transform-none focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-300';
       dateCard.onclick = () => selectDate(dateInfo);
 
       const availabilityClass = availableSlots > 5 ? 'text-green-600' : availableSlots > 0 ? 'text-yellow-600' : 'text-red-600';
+      const [month, day] = dateInfo.displayDate.split(',')[0].split(' ');
 
       dateCard.innerHTML = `
-        <div class="text-center">
-          <div class="text-3xl font-bold text-blue-900 mb-2">
-            ${dateInfo.displayDate.split(',')[0].split(' ')[1]}
-          </div>
-          <div class="text-sm text-gray-600 mb-1">
-            ${dateInfo.displayDate.split(',')[0].split(' ')[0]}
-          </div>
-          <div class="text-lg font-semibold text-blue-700 mb-3">
-            ${dateInfo.location}
-          </div>
-          <div class="pt-3 border-t border-gray-200">
-            <div class="${availabilityClass} font-semibold text-sm">
-              ${availableSlots} / ${totalSlots} slots available
-            </div>
-          </div>
-        </div>
+        <span class="block text-center">
+          <span class="block text-3xl font-bold text-blue-900 mb-2">${esc(day)}</span>
+          <span class="block text-sm text-gray-600 mb-1">${esc(month)}</span>
+          <span class="block text-lg font-semibold text-blue-700 mb-3">${esc(dateInfo.location)}</span>
+          <span class="block pt-3 border-t border-gray-200">
+            <span class="block ${isOpen ? availabilityClass : 'text-gray-500'} font-semibold text-sm">
+              ${isOpen ? `${availableSlots} / ${totalSlots} slots available` : 'Registration closed'}
+            </span>
+          </span>
+        </span>
       `;
 
-      if (availableSlots === 0) {
+      if (!isOpen || availableSlots === 0) {
+        dateCard.disabled = true;
         dateCard.classList.add('opacity-50');
         dateCard.classList.remove('hover:bg-blue-50', 'hover:scale-105', 'hover:border-blue-500');
         dateCard.style.cursor = 'not-allowed';
@@ -236,18 +252,24 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
 
   // Get available slots for a date
   function getAvailableSlots(date) {
-    const dateBookings = bookings[date] || {};
-    return timeSlots.filter(slot => {
-      const slotBookings = dateBookings[slot.value] || [];
-      return slotBookings.length < MAX_SLOTS_PER_TIME;
-    }).length;
+    return timeSlots.filter((slot) => getFilledSpots(date, slot.value) < MAX_SLOTS_PER_TIME).length;
   }
 
-  // Get number of filled spots for a specific time slot
+  // Number of dogs already booked in a time slot
   function getFilledSpots(date, timeValue) {
-    const dateBookings = bookings[date] || {};
-    const slotBookings = dateBookings[timeValue] || [];
-    return slotBookings.length;
+    return (booked[date] && booked[date][timeValue]) || 0;
+  }
+
+  function showSlotError(message) {
+    const el = document.getElementById('slot-error');
+    if (!message) {
+      el.classList.add('hidden');
+      el.textContent = '';
+      return;
+    }
+    el.textContent = message;
+    el.classList.remove('hidden');
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   // Select a date and show time slots
@@ -256,9 +278,10 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
     selectedBooking.location = dateInfo.location;
     selectedBooking.displayDate = dateInfo.displayDate;
 
-    document.getElementById('selected-date-display').textContent = 
+    document.getElementById('selected-date-display').textContent =
       `${dateInfo.displayDate} - ${dateInfo.location}`;
 
+    showSlotError('');
     renderTimeSlots(dateInfo.date);
 
     document.getElementById('date-selection').classList.add('hidden');
@@ -266,31 +289,43 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function dotsFor(filledSpots, timeValue) {
+    return Array.from({length: MAX_SLOTS_PER_TIME}, (_, i) => {
+      const isFilled = i < filledSpots;
+      const isPending = !isFilled && currentlyOpenSlot === timeValue && i < (filledSpots + pendingDogCount);
+      if (isFilled) {
+        return `<span class="inline-block w-3 h-3 rounded-full bg-blue-600 mx-0.5"></span>`;
+      } else if (isPending) {
+        return `<span class="inline-block w-3 h-3 rounded-full border-2 border-blue-600 bg-white mx-0.5 pending-slot"></span>`;
+      }
+      return `<span class="inline-block w-3 h-3 rounded-full bg-gray-300 mx-0.5"></span>`;
+    }).join('');
+  }
+
   // Render time slots for selected date
   function renderTimeSlots(date) {
     const timeSlotsGrid = document.getElementById('time-slots-grid');
     timeSlotsGrid.innerHTML = '';
-
-    const dateBookings = bookings[date] || {};
 
     timeSlots.forEach((slot, index) => {
       const filledSpots = getFilledSpots(date, slot.value);
       const availableSpots = MAX_SLOTS_PER_TIME - filledSpots;
       const isFullyBooked = filledSpots >= MAX_SLOTS_PER_TIME;
       const isEven = index % 2 === 0;
-      
-      const slotCard = document.createElement('div');
-      slotCard.className = `p-6 border-b border-gray-200 transition-all ${
-        isFullyBooked 
-          ? `${isEven ? 'bg-gray-100' : 'bg-gray-50'} opacity-60` 
+
+      const slotCard = document.createElement('button');
+      slotCard.type = 'button';
+      slotCard.className = `block w-full text-left p-6 border-b border-gray-200 transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-blue-300 ${
+        isFullyBooked
+          ? `${isEven ? 'bg-gray-100' : 'bg-gray-50'} opacity-60`
           : `${isEven ? 'bg-blue-50' : 'bg-white'} hover:bg-blue-200`
       }`;
       slotCard.setAttribute('data-slot-id', slot.value);
 
       if (!isFullyBooked) {
-        slotCard.style.cursor = 'pointer';
         slotCard.onclick = () => selectTimeSlot(slot, slotCard);
       } else {
+        slotCard.disabled = true;
         slotCard.style.cursor = 'not-allowed';
       }
 
@@ -307,37 +342,23 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
         statusText = `${availableSpots} spots available`;
       }
 
-      // Create visual dots for filled/available spots
-      const dotsHtml = Array.from({length: MAX_SLOTS_PER_TIME}, (_, i) => {
-        const isFilled = i < filledSpots;
-        const isPending = !isFilled && currentlyOpenSlot === slot.value && i < (filledSpots + pendingDogCount);
-        
-        if (isFilled) {
-          return `<span class="inline-block w-3 h-3 rounded-full bg-blue-600 mx-0.5"></span>`;
-        } else if (isPending) {
-          return `<span class="inline-block w-3 h-3 rounded-full border-2 border-blue-600 bg-white mx-0.5 pending-slot"></span>`;
-        } else {
-          return `<span class="inline-block w-3 h-3 rounded-full bg-gray-300 mx-0.5"></span>`;
-        }
-      }).join('');
-
       slotCard.innerHTML = `
-        <div class="flex justify-between items-center mb-2">
-          <div class="text-2xl font-bold ${isFullyBooked ? 'text-gray-500' : 'text-blue-900'}">
+        <span class="flex justify-between items-center mb-2">
+          <span class="text-2xl font-bold ${isFullyBooked ? 'text-gray-500' : 'text-blue-900'}">
             ${slot.time}
-          </div>
-          <div class="text-sm px-4 py-2 rounded-full font-semibold ${statusClass}">
+          </span>
+          <span class="text-sm px-4 py-2 rounded-full font-semibold ${statusClass}" data-slot-status>
             ${statusText}
-          </div>
-        </div>
-        <div class="flex items-center justify-between mt-3" data-slot-dots-row>
-          <div class="flex items-center" data-slot-circles>
-            ${dotsHtml}
-          </div>
-          <div class="text-xs text-gray-600 font-medium">
+          </span>
+        </span>
+        <span class="flex items-center justify-between mt-3" data-slot-dots-row>
+          <span class="flex items-center" data-slot-circles aria-hidden="true">
+            ${dotsFor(filledSpots, slot.value)}
+          </span>
+          <span class="text-xs text-gray-600 font-medium">
             ${filledSpots}/${MAX_SLOTS_PER_TIME} filled
-          </div>
-        </div>
+          </span>
+        </span>
       `;
 
       timeSlotsGrid.appendChild(slotCard);
@@ -354,6 +375,7 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
       return;
     }
 
+    showSlotError('');
     selectedBooking.time = slot.value;
     selectedBooking.timeDisplay = slot.time;
     currentlyOpenSlot = slot.value;
@@ -368,40 +390,28 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
       existingForm.remove();
     }
 
-    // Create the registration form HTML
     const filledSpots = getFilledSpots(selectedBooking.date, slot.value);
     const availableSpots = MAX_SLOTS_PER_TIME - filledSpots;
-    
-    // Create dots HTML for the form
-    const formDotsHtml = Array.from({length: MAX_SLOTS_PER_TIME}, (_, i) => {
-      const isFilled = i < filledSpots;
-      const isPending = !isFilled && i < (filledSpots + 1); // Start with 1 pending
-      
-      if (isFilled) {
-        return `<span class="inline-block w-3 h-3 rounded-full bg-blue-600 mx-0.5"></span>`;
-      } else if (isPending) {
-        return `<span class="inline-block w-3 h-3 rounded-full border-2 border-blue-600 bg-white mx-0.5"></span>`;
-      } else {
-        return `<span class="inline-block w-3 h-3 rounded-full bg-gray-300 mx-0.5"></span>`;
-      }
-    }).join('');
-    
+
     // Generate dropdown options dynamically based on available slots
     const dogCountOptions = Array.from({length: availableSpots}, (_, i) => {
       const count = i + 1;
       const dogText = count === 1 ? 'Dog' : 'Dogs';
       return `<option value="${count}">${count} ${dogText}</option>`;
     }).join('');
-    
+
+    const inputClass = 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent';
+    const fieldError = (name) => `<p class="hidden text-sm text-red-600 mt-1" data-error-for="${name}"></p>`;
+
     const formHTML = `
-      <div id="inline-registration-form" class="overflow-hidden transition-all duration-500 ease-in-out" style="max-height: 0; opacity: 0;">
+      <div id="inline-registration-form" class="overflow-hidden transition-all duration-500 ease-in-out motion-reduce:transition-none" style="max-height: 0; opacity: 0;">
         <div class="bg-gradient-to-r from-blue-50 to-green-50 p-1">
           <div class="bg-white p-8 shadow-lg border-l-4 border-green-600">
             <div class="bg-green-50 p-4 rounded-lg mb-6">
               <p class="text-sm text-gray-700 mb-2">
                 <strong>Selected Time Slot:</strong>
               </p>
-              <p class="text-lg font-semibold text-green-900">${selectedBooking.displayDate} at ${selectedBooking.timeDisplay} - ${selectedBooking.location}</p>
+              <p class="text-lg font-semibold text-green-900">${esc(selectedBooking.displayDate)} at ${esc(selectedBooking.timeDisplay)} - ${esc(selectedBooking.location)}</p>
               <button type="button" onclick="closeRegistrationForm()" class="text-sm text-blue-600 hover:text-blue-800 underline mt-2">
                 ← Change Time Slot
               </button>
@@ -409,146 +419,123 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
 
             <h3 class="text-xl font-bold text-blue-900 mb-6">Complete Your Registration</h3>
 
-            <form id="registration-form" class="space-y-6">
+            <form id="registration-form" class="space-y-6" novalidate>
+              <div id="form-error" class="hidden p-4 bg-red-50 border-l-4 border-red-600 rounded text-red-700" role="alert"></div>
+
               <div>
                 <label for="owner-name" class="block text-sm font-semibold text-gray-700 mb-2">
                   Your Name <span class="text-red-600">*</span>
                 </label>
-                <input
-                  type="text"
-                  id="owner-name"
-                  name="owner-name"
-                  required
-                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="John Doe"
-                />
+                <input type="text" id="owner-name" name="ownerName" required maxlength="100" autocomplete="name"
+                  class="${inputClass}" placeholder="John Doe" />
+                ${fieldError('ownerName')}
               </div>
 
               <div>
                 <label for="dog-name" class="block text-sm font-semibold text-gray-700 mb-2">
                   Dog's Name <span class="text-red-600">*</span>
                 </label>
-                <input
-                  type="text"
-                  id="dog-name"
-                  name="dog-name"
-                  required
-                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Buddy"
-                />
+                <input type="text" id="dog-name" name="dogName" required maxlength="100"
+                  class="${inputClass}" placeholder="Buddy" />
+                ${fieldError('dogName')}
               </div>
 
               <div>
                 <label for="email" class="block text-sm font-semibold text-gray-700 mb-2">
                   Email Address <span class="text-red-600">*</span>
                 </label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  required
-                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="john.doe@example.com"
-                />
+                <input type="email" id="email" name="email" required maxlength="254" autocomplete="email"
+                  class="${inputClass}" placeholder="john.doe@example.com" />
+                ${fieldError('email')}
               </div>
 
               <div>
                 <label for="phone" class="block text-sm font-semibold text-gray-700 mb-2">
                   Phone Number <span class="text-red-600">*</span>
                 </label>
-                <input
-                  type="tel"
-                  id="phone"
-                  name="phone"
-                  required
-                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="858-123-4567 or (858) 123-4567"
-                />
-                <p class="text-sm text-gray-500 mt-1">Any format accepted</p>
+                <input type="tel" id="phone" name="phone" required maxlength="30" autocomplete="tel"
+                  class="${inputClass}" placeholder="858-123-4567 or (858) 123-4567" />
+                <p class="text-sm text-gray-500 mt-1">Include your area code</p>
+                ${fieldError('phone')}
               </div>
 
               <div>
                 <label for="num-dogs" class="block text-sm font-semibold text-gray-700 mb-2">
                   Number of Dogs <span class="text-red-600">*</span>
                 </label>
-                <select
-                  id="num-dogs"
-                  name="num-dogs"
-                  required
-                  onchange="updateDogCount(this.value)"
-                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                >
+                <select id="num-dogs" name="numDogs" required onchange="updateDogCount(this.value)" class="${inputClass}">
                   ${dogCountOptions}
                 </select>
-                <div id="slots-warning" class="hidden mt-2 p-3 bg-red-50 border-l-4 border-red-500 rounded">
-                  <p class="text-sm text-red-700 font-semibold">⚠️ Not enough slots available for this many dogs!</p>
-                  <p class="text-xs text-red-600 mt-1">Please select fewer dogs or choose a different time slot.</p>
-                </div>
                 <p class="text-xs text-gray-500 mt-2">Each dog requires one slot in the time window</p>
+                ${fieldError('numDogs')}
               </div>
 
               <div>
                 <label for="notes" class="block text-sm font-semibold text-gray-700 mb-2">
                   Additional Notes (Optional)
                 </label>
-                <textarea
-                  id="notes"
-                  name="notes"
-                  rows="3"
-                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Any special requirements or questions..."
-                ></textarea>
+                <textarea id="notes" name="notes" rows="3" maxlength="1000" class="${inputClass}"
+                  placeholder="Any special requirements or questions..."></textarea>
+                ${fieldError('notes')}
+              </div>
+
+              <!-- Spam trap: hidden from people, bots tend to fill it in -->
+              <div class="hidden" aria-hidden="true">
+                <label for="website">Website</label>
+                <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
               </div>
 
               <!-- Payment Section -->
-              <div class="bg-yellow-50 border-2 border-yellow-400 rounded-lg p-6">
+              <fieldset class="bg-yellow-50 border-2 border-yellow-400 rounded-lg p-6">
+                <legend class="sr-only">Payment</legend>
                 <h4 class="text-lg font-bold text-gray-900 mb-4">💳 Payment Required</h4>
                 <div class="bg-white p-4 rounded-lg mb-4">
                   <p class="text-sm text-gray-600 mb-2">Total Amount:</p>
                   <p class="text-3xl font-bold text-blue-900" id="total-amount">$${PRICE_PER_DOG}.00</p>
-                  <p class="text-xs text-gray-500 mt-1" id="price-breakdown">${PRICE_PER_DOG} per dog × 1 dog</p>
+                  <p class="text-xs text-gray-500 mt-1" id="price-breakdown">$${PRICE_PER_DOG} per dog × 1 dog</p>
                 </div>
-                
-                <label class="block text-sm font-semibold text-gray-700 mb-2">
+
+                <p class="block text-sm font-semibold text-gray-700 mb-2" id="payment-label">
                   Payment Method <span class="text-red-600">*</span>
-                </label>
-                <div class="space-y-3">
+                </p>
+                <div class="space-y-3" role="radiogroup" aria-labelledby="payment-label">
                   <label class="flex items-center p-4 border-2 border-gray-300 rounded-lg hover:border-blue-500 cursor-pointer transition-colors">
-                    <input type="radio" name="payment-method" value="venmo" required class="w-4 h-4 text-blue-600">
+                    <input type="radio" name="paymentMethod" value="venmo" required class="w-4 h-4 text-blue-600">
                     <span class="ml-3 flex-1">
                       <span class="block font-semibold text-gray-900">Venmo</span>
-                      <a href="https://venmo.com/Lynne-Moore-16" target="_blank" class="block text-sm text-blue-600 hover:underline" onclick="event.stopPropagation()">@Lynne-Moore-16 →</a>
+                      <a href="https://venmo.com/Lynne-Moore-16" target="_blank" rel="noopener" class="block text-sm text-blue-600 hover:underline" onclick="event.stopPropagation()">@Lynne-Moore-16 →</a>
                     </span>
                   </label>
                   <label class="flex items-center p-4 border-2 border-gray-300 rounded-lg hover:border-blue-500 cursor-pointer transition-colors">
-                    <input type="radio" name="payment-method" value="paypal" required class="w-4 h-4 text-blue-600">
+                    <input type="radio" name="paymentMethod" value="paypal" required class="w-4 h-4 text-blue-600">
                     <span class="ml-3 flex-1">
                       <span class="block font-semibold text-gray-900">PayPal</span>
                       <span class="block text-sm text-gray-600">Payment link provided after registration</span>
                     </span>
                   </label>
                 </div>
-                
+                ${fieldError('paymentMethod')}
+
                 <div class="mt-4 p-4 bg-blue-50 rounded-lg">
                   <p class="text-sm text-gray-700">
-                    <strong>⚠️ Important:</strong> After submitting this form, you'll receive payment instructions. 
+                    <strong>⚠️ Important:</strong> After submitting this form, you'll receive payment instructions.
                     <strong>Your slot is not confirmed until payment is received.</strong>
                   </p>
                 </div>
-              </div>
+              </fieldset>
 
               <div class="bg-gray-50 p-4 rounded-lg">
                 <h3 class="font-semibold text-gray-900 mb-2">Next Steps:</h3>
                 <ol class="list-decimal list-inside text-sm text-gray-700 space-y-1">
                   <li>Submit this form to reserve your time slot</li>
                   <li>Complete payment via Venmo (Lynne-Moore-16) or PayPal</li>
-                  <li>You will receive a confirmation email</li>
+                  <li>We'll confirm your spot once payment is received</li>
                 </ol>
               </div>
 
               <button
                 type="submit"
-                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-lg transition-colors text-lg"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-lg transition-colors text-lg disabled:opacity-60 disabled:cursor-wait"
               >
                 Reserve My Time Slot
               </button>
@@ -561,92 +548,38 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
     // Insert the form right after the clicked slot
     slotElement.insertAdjacentHTML('afterend', formHTML);
 
-    // Get the newly inserted form and animate it
     const formContainer = document.getElementById('inline-registration-form');
-    
-    // Trigger animation after a tiny delay to ensure the element is rendered
     setTimeout(() => {
-      formContainer.style.maxHeight = '2000px';
+      formContainer.style.maxHeight = '2400px';
       formContainer.style.opacity = '1';
-      
-      // Scroll to show the form
       setTimeout(() => {
         formContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        document.getElementById('owner-name').focus({ preventScroll: true });
       }, 100);
     }, 10);
 
-    // Re-attach form submission handler
     setupFormHandler();
-    
-    // Set up dog count change handler
-    setupDogCountHandler();
+    window.updateDogCount = updateDogCount;
   }
 
-  // Update dog count and validate availability
+  // Update dog count, price and preview dots
   function updateDogCount(count) {
-    pendingDogCount = parseInt(count);
-    
-    // Get available slots for current time slot
-    const filledSpots = getFilledSpots(selectedBooking.date, selectedBooking.time);
-    const availableSpots = MAX_SLOTS_PER_TIME - filledSpots;
-    
-    const submitButton = document.querySelector('#inline-registration-form button[type="submit"]');
-    const warningDiv = document.getElementById('slots-warning');
-    
-    if (pendingDogCount > availableSpots) {
-      // Not enough slots - show warning and disable submit
-      warningDiv.classList.remove('hidden');
-      submitButton.disabled = true;
-      submitButton.classList.add('opacity-50', 'cursor-not-allowed');
-    } else {
-      // Enough slots - hide warning and enable submit
-      warningDiv.classList.add('hidden');
-      submitButton.disabled = false;
-      submitButton.classList.remove('opacity-50', 'cursor-not-allowed');
-    }
-    
-    // Update the total price display
+    pendingDogCount = parseInt(count, 10) || 1;
     const totalAmount = pendingDogCount * PRICE_PER_DOG;
     document.getElementById('total-amount').textContent = `$${totalAmount}.00`;
-    document.getElementById('price-breakdown').textContent = 
+    document.getElementById('price-breakdown').textContent =
       `$${PRICE_PER_DOG} per dog × ${pendingDogCount} dog${pendingDogCount > 1 ? 's' : ''}`;
-    
-    // Update the dots in the timeslot view
     updateTimeSlotDots(selectedBooking.time);
   }
-  
+
   // Update dots for a specific time slot without re-rendering everything
   function updateTimeSlotDots(timeValue) {
     const slotElement = document.querySelector(`[data-slot-id="${timeValue}"]`);
     if (!slotElement) return;
-    
-    const filledSpots = getFilledSpots(selectedBooking.date, timeValue);
-    
-    // Create updated dots HTML
-    const dotsHtml = Array.from({length: MAX_SLOTS_PER_TIME}, (_, i) => {
-      const isFilled = i < filledSpots;
-      const isPending = !isFilled && currentlyOpenSlot === timeValue && i < (filledSpots + pendingDogCount);
-      
-      if (isFilled) {
-        return `<span class="inline-block w-3 h-3 rounded-full bg-blue-600 mx-0.5"></span>`;
-      } else if (isPending) {
-        return `<span class="inline-block w-3 h-3 rounded-full border-2 border-blue-600 bg-white mx-0.5 pending-slot"></span>`;
-      } else {
-        return `<span class="inline-block w-3 h-3 rounded-full bg-gray-300 mx-0.5"></span>`;
-      }
-    }).join('');
-    
-    // Find and update just the dots container in this slot
     const dotsContainer = slotElement.querySelector('[data-slot-circles]');
     if (dotsContainer) {
-      dotsContainer.innerHTML = dotsHtml;
+      dotsContainer.innerHTML = dotsFor(getFilledSpots(selectedBooking.date, timeValue), timeValue);
     }
-  }
-
-  // Setup dog count change handler
-  function setupDogCountHandler() {
-    // Make updateDogCount available globally
-    window.updateDogCount = updateDogCount;
   }
 
   // Close registration form
@@ -655,16 +588,10 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
     if (formContainer) {
       formContainer.style.maxHeight = '0';
       formContainer.style.opacity = '0';
-      
-      // Remove the form after animation completes
-      setTimeout(() => {
-        formContainer.remove();
-      }, 500);
+      setTimeout(() => formContainer.remove(), 500);
     }
     currentlyOpenSlot = null;
     pendingDogCount = 1;
-    
-    // Re-render time slots to clear pending dots
     if (selectedBooking.date) {
       renderTimeSlots(selectedBooking.date);
     }
@@ -675,12 +602,32 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
     selectedBooking = { date: null, location: null, displayDate: null, time: null, timeDisplay: null };
     document.getElementById('time-slot-section').classList.add('hidden');
     document.getElementById('date-selection').classList.remove('hidden');
+    renderDateGrid();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // Reset to time slot selection
-  function resetToTimeSlots() {
-    closeRegistrationForm();
+  function clearFieldErrors(form) {
+    form.querySelectorAll('[data-error-for]').forEach((el) => { el.textContent = ''; el.classList.add('hidden'); });
+    form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+    const banner = document.getElementById('form-error');
+    banner.textContent = '';
+    banner.classList.add('hidden');
+  }
+
+  function showFormError(message, fields) {
+    const form = document.getElementById('registration-form');
+    const banner = document.getElementById('form-error');
+    banner.textContent = message;
+    banner.classList.remove('hidden');
+    let first = null;
+    Object.entries(fields || {}).forEach(([name, msg]) => {
+      const el = form.querySelector(`[data-error-for="${name}"]`);
+      if (el) { el.textContent = msg; el.classList.remove('hidden'); }
+      const input = form.querySelector(`[name="${name}"]`);
+      if (input) { input.setAttribute('aria-invalid', 'true'); first = first || input; }
+    });
+    (first || banner).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (first) first.focus({ preventScroll: true });
   }
 
   // Setup form submission handler
@@ -688,49 +635,71 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
     const form = document.getElementById('registration-form');
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      clearFieldErrors(form);
 
-      const formData = {
-        ownerName: document.getElementById('owner-name').value,
-        dogName: document.getElementById('dog-name').value,
-        email: document.getElementById('email').value,
-        phone: document.getElementById('phone').value,
-        numDogs: document.getElementById('num-dogs').value,
-        notes: document.getElementById('notes').value,
-        paymentMethod: document.querySelector('input[name="payment-method"]:checked').value,
-        ...selectedBooking
+      const payment = form.querySelector('input[name="paymentMethod"]:checked');
+      const payload = {
+        ownerName: form.ownerName.value,
+        dogName: form.dogName.value,
+        email: form.email.value,
+        phone: form.phone.value,
+        numDogs: form.numDogs.value,
+        notes: form.notes.value,
+        paymentMethod: payment ? payment.value : '',
+        website: form.website.value,
+        date: selectedBooking.date,
+        time: selectedBooking.time,
       };
 
-      // Calculate total
-      const totalAmount = parseInt(formData.numDogs) * PRICE_PER_DOG;
+      const submitButton = form.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      submitButton.textContent = 'Reserving…';
 
-      // In production, this would send to an API endpoint
-      console.log('Registration submitted:', formData);
-
-      // Update bookings (simulate) - add to array instead of replacing
-      if (!bookings[selectedBooking.date]) {
-        bookings[selectedBooking.date] = {};
+      let res, data;
+      try {
+        res = await fetch('/api/bookings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        data = await res.json().catch(() => ({}));
+      } catch (err) {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Reserve My Time Slot';
+        showFormError("We couldn't reach the server, so your registration was not saved. Check your connection and try again.");
+        return;
       }
-      if (!bookings[selectedBooking.date][selectedBooking.time]) {
-        bookings[selectedBooking.date][selectedBooking.time] = [];
-      }
-      bookings[selectedBooking.date][selectedBooking.time].push(formData);
 
-      // Show success message with payment instructions
-      showSuccessMessage(formData, totalAmount);
-      
-      // Close the form and update time slots display
-      closeRegistrationForm();
-      renderTimeSlots(selectedBooking.date);
+      submitButton.disabled = false;
+      submitButton.textContent = 'Reserve My Time Slot';
+
+      if (res.status === 201 || res.status === 202) {
+        showSuccessMessage(data, payload);
+        return;
+      }
+      if (res.status === 409) {
+        // The slot changed since the page loaded: refresh counts and send them back to the slot list.
+        const message = data.error || 'That time slot is no longer available.';
+        try { await loadAvailability(); } catch (_) { /* keep old counts */ }
+        closeRegistrationForm();
+        showSlotError(message);
+        return;
+      }
+      showFormError(data.error || 'Something went wrong and your registration was not saved. Please try again.', data.fields);
     });
   }
 
   // Show success message
-  function showSuccessMessage(formData, totalAmount) {
-    const paymentInstructions = formData.paymentMethod === 'venmo' 
+  function showSuccessMessage(data, payload) {
+    const b = data.booking || { ...payload, when: `${selectedBooking.displayDate} at ${selectedBooking.timeDisplay}`, location: selectedBooking.location, numDogs: Number(payload.numDogs) };
+    const totalAmount = data.amount || Number(b.numDogs) * PRICE_PER_DOG;
+    const note = `Rattlesnake Training - ${b.when}`;
+
+    const paymentInstructions = b.paymentMethod === 'venmo'
       ? `<div class="mb-4">
            <p class="font-semibold mb-2">Pay with Venmo:</p>
-           <a href="https://venmo.com/Lynne-Moore-16?txn=pay&amount=${totalAmount}&note=Rattlesnake%20Training%20-%20${encodeURIComponent(formData.displayDate)}" 
-              target="_blank" 
+           <a href="https://venmo.com/Lynne-Moore-16?txn=pay&amount=${totalAmount}&note=${encodeURIComponent(note)}"
+              target="_blank" rel="noopener"
               class="inline-block px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-lg transition-colors">
              Pay $${totalAmount}.00 via Venmo →
            </a>
@@ -742,7 +711,7 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
            <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" class="inline-block">
              <input type="hidden" name="cmd" value="_xclick">
              <input type="hidden" name="business" value="gooddogtrainingschool@gmail.com">
-             <input type="hidden" name="item_name" value="Rattlesnake Training - ${formData.displayDate}">
+             <input type="hidden" name="item_name" value="${esc(note)}">
              <input type="hidden" name="amount" value="${totalAmount}">
              <input type="hidden" name="currency_code" value="USD">
              <button type="submit" class="px-6 py-3 bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-semibold rounded-lg transition-colors">
@@ -751,40 +720,46 @@ import bookingsData from "../../data/rattlesnake_bookings.json";
            </form>
          </div>`;
 
-    const confirmationDetails = document.getElementById('confirmation-details');
-    confirmationDetails.innerHTML = `
+    document.getElementById('confirmation-details').innerHTML = `
       <div class="bg-yellow-50 border-2 border-yellow-400 rounded-lg p-6 mb-6">
         <h3 class="text-xl font-bold text-yellow-800 mb-4">⚠️ Payment Required to Confirm Your Slot</h3>
         ${paymentInstructions}
         <p class="text-sm text-gray-700 mb-2">
-          <strong>Amount Due:</strong> $${totalAmount}.00 (${formData.numDogs} dog${parseInt(formData.numDogs) > 1 ? 's' : ''} × $${PRICE_PER_DOG})
+          <strong>Amount Due:</strong> $${totalAmount}.00 (${esc(b.numDogs)} dog${Number(b.numDogs) > 1 ? 's' : ''} × $${PRICE_PER_DOG})
         </p>
         <p class="text-sm text-red-700 font-semibold mt-4">
           Your registration is NOT confirmed until payment is received. Please complete payment as soon as possible to secure your slot.
         </p>
       </div>
-      
+
       <h3 class="text-lg font-bold text-gray-900 mb-3">Registration Details:</h3>
-      <p><strong>Name:</strong> ${formData.ownerName}</p>
-      <p><strong>Dog:</strong> ${formData.dogName}</p>
-      <p><strong>Email:</strong> ${formData.email}</p>
-      <p><strong>Phone:</strong> ${formData.phone}</p>
-      <p><strong>Number of Dogs:</strong> ${formData.numDogs}</p>
-      <p><strong>Date:</strong> ${formData.displayDate}</p>
-      <p><strong>Time:</strong> ${formData.timeDisplay}</p>
-      <p><strong>Location:</strong> ${formData.location}</p>
+      <p><strong>Name:</strong> ${esc(b.ownerName)}</p>
+      <p><strong>Dog:</strong> ${esc(b.dogName)}</p>
+      <p><strong>Email:</strong> ${esc(b.email)}</p>
+      <p><strong>Phone:</strong> ${esc(b.phone)}</p>
+      <p><strong>Number of Dogs:</strong> ${esc(b.numDogs)}</p>
+      <p><strong>When:</strong> ${esc(b.when)}</p>
+      <p><strong>Location:</strong> ${esc(b.location)}</p>
     `;
+
+    document.getElementById('email-note').textContent = data.customerEmailSent
+      ? `We've emailed a confirmation with payment instructions to ${b.email}.`
+      : 'Please keep this page or take a screenshot for your records. We will contact you to confirm once payment is received.';
 
     document.getElementById('time-slot-section').classList.add('hidden');
     document.getElementById('success-message').classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('success-heading').focus({ preventScroll: true });
   }
 
   // Make functions available globally
   window.resetSelection = resetSelection;
-  window.resetToTimeSlots = resetToTimeSlots;
   window.closeRegistrationForm = closeRegistrationForm;
 
   // Initialize on page load
-  document.addEventListener('DOMContentLoaded', init);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 </script>

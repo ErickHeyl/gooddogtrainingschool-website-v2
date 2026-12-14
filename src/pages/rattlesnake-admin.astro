@@ -1,306 +1,421 @@
 ---
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/container.astro";
-import bookingsData from "../../data/rattlesnake_bookings.json";
+import { adminConfig, isAdmin } from "../lib/auth";
+import { getDb } from "../lib/db";
+import { listAudit, listBookings, type AuditEntry, type Booking } from "../lib/bookings";
+import { CAPACITY_PER_SLOT, PRICE_PER_DOG, clinics, findSlot, formatFull, slots } from "../data/clinics";
+
+// Rendered on the server for every request: data never ships in the page for logged-out visitors.
+export const prerender = false;
+
+Astro.response.headers.set("Cache-Control", "no-store");
+Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+
+const configured = adminConfig() !== null;
+const authed = isAdmin(Astro.cookies);
+const error = Astro.url.searchParams.get("error");
+const dateFilter = Astro.url.searchParams.get("date") ?? "";
+
+const loginErrors: Record<string, string> = {
+  invalid: "Incorrect password.",
+  locked: "Too many failed attempts. Try again in 15 minutes.",
+  config: "Admin login isn't set up on this server yet.",
+};
+
+let bookings: Booking[] = [];
+let activity: AuditEntry[] = [];
+let loadError = "";
+if (authed) {
+  try {
+    const db = await getDb();
+    bookings = await listBookings(db, { date: dateFilter || undefined });
+    activity = await listAudit(db, 25);
+  } catch (err) {
+    console.error("[rattlesnake-admin]", err);
+    loadError = "Couldn't load bookings from the database. Refresh to try again.";
+  }
+}
+
+const active = bookings.filter((b) => b.status === "active");
+const cancelled = bookings.filter((b) => b.status === "cancelled");
+const datesShown = dateFilter ? clinics.filter((c) => c.date === dateFilter) : clinics;
+
+const totals = {
+  dogs: active.reduce((n, b) => n + b.numDogs, 0),
+  registrations: active.length,
+  unpaid: active.filter((b) => !b.paymentReceived).length,
+  owed: active.filter((b) => !b.paymentReceived).reduce((n, b) => n + b.numDogs * PRICE_PER_DOG, 0),
+};
+
+const byDate = (date: string) => active.filter((b) => b.date === date);
+const bySlot = (list: Booking[], time: string) => list.filter((b) => b.time === time);
+const dogs = (list: Booking[]) => list.reduce((n, b) => n + b.numDogs, 0);
+
+const actionLabels: Record<string, string> = {
+  "booking.created": "New registration",
+  "booking.marked_paid": "Marked paid",
+  "booking.marked_unpaid": "Marked unpaid",
+  "booking.cancelled": "Cancelled",
+  "booking.restored": "Restored",
+  "admin.login": "Admin logged in",
+  "admin.login_failed": "Failed login attempt",
+};
+const fmtTime = (iso: string) =>
+  new Date(iso).toLocaleString("en-US", {
+    timeZone: "America/Los_Angeles",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+const csvHref = `/api/admin/export.csv${dateFilter ? `?date=${dateFilter}` : ""}`;
 ---
 
-<Layout 
-  title="Rattlesnake Training - Admin Dashboard"
-  description="Manage rattlesnake training registrations"
->
+<Layout title="Rattlesnake Training Admin" description="Manage rattlesnake training registrations" noindex>
   <Container>
-    <section class="py-16">
-      <div class="max-w-7xl mx-auto">
-        <!-- Login Form -->
-        <div id="login-section" class="max-w-md mx-auto">
-          <div class="bg-white p-8 rounded-lg shadow-lg">
-            <h1 class="text-3xl font-bold text-blue-900 mb-6">Admin Login</h1>
-            <form id="login-form" class="space-y-4">
-              <div>
-                <label for="password" class="block text-sm font-semibold text-gray-700 mb-2">
-                  Password
-                </label>
-                <input
-                  type="password"
-                  id="password"
-                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                  placeholder="Enter admin password"
-                />
+    <section class="py-12">
+      <div class="mx-auto max-w-6xl">
+        {
+          !authed && (
+            <div class="mx-auto max-w-md">
+              <div class="rounded-lg bg-white p-8 shadow-lg">
+                <h1 class="mb-6 text-3xl font-bold text-blue-900">Admin Login</h1>
+                {!configured ? (
+                  <p class="rounded-lg bg-yellow-50 p-4 text-sm text-gray-800" role="alert">
+                    Admin login isn't set up on this server yet. Set <code>ADMIN_PASSWORD_HASH</code> and{" "}
+                    <code>SESSION_SECRET</code> (see README).
+                  </p>
+                ) : (
+                  <form method="post" action="/api/admin/login" class="space-y-4">
+                    <div>
+                      <label for="password" class="mb-2 block text-sm font-semibold text-gray-700">
+                        Password
+                      </label>
+                      <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        required
+                        autocomplete="current-password"
+                        class="w-full rounded-lg border border-gray-300 px-4 py-3 focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+                    {error && loginErrors[error] && (
+                      <p class="text-sm text-red-600" role="alert" id="login-error">
+                        {loginErrors[error]}
+                      </p>
+                    )}
+                    <button
+                      type="submit"
+                      class="w-full rounded-lg bg-blue-600 px-6 py-3 font-bold text-white transition-colors hover:bg-blue-700"
+                    >
+                      Log in
+                    </button>
+                  </form>
+                )}
               </div>
-              <div id="login-error" class="hidden text-red-600 text-sm"></div>
-              <button
-                type="submit"
-                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-colors"
-              >
-                Login
-              </button>
-            </form>
-          </div>
-        </div>
-
-        <!-- Admin Dashboard -->
-        <div id="admin-dashboard" class="hidden">
-          <div class="flex justify-between items-center mb-8">
-            <h1 class="text-4xl font-bold text-blue-900">Rattlesnake Training - Admin Dashboard</h1>
-            <button
-              onclick="logout()"
-              class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
-            >
-              Logout
-            </button>
-          </div>
-
-          <!-- Date Filter -->
-          <div class="bg-white p-6 rounded-lg shadow-md mb-6">
-            <label for="date-filter" class="block text-sm font-semibold text-gray-700 mb-2">
-              Select Date:
-            </label>
-            <select
-              id="date-filter"
-              class="w-full md:w-auto px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">All Dates</option>
-              <option value="2026-03-22">March 22, 2026 - Ramona</option>
-              <option value="2026-04-19">April 19, 2026 - Poway</option>
-              <option value="2026-05-17">May 17, 2026 - Ramona</option>
-              <option value="2026-06-14">June 14, 2026 - Poway</option>
-              <option value="2026-06-28">June 28, 2026 - Ramona</option>
-              <option value="2026-07-19">July 19, 2026 - Ramona</option>
-              <option value="2026-08-16">August 16, 2026 - Ramona</option>
-              <option value="2026-09-13">September 13, 2026 - Ramona</option>
-            </select>
-            <div class="mt-4">
-              <button
-                onclick="downloadCSV()"
-                class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors mr-2"
-              >
-                📥 Download CSV
-              </button>
-              <button
-                onclick="refreshData()"
-                class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
-              >
-                🔄 Refresh
-              </button>
             </div>
-          </div>
+          )
+        }
 
-          <!-- Bookings List -->
-          <div id="bookings-container" class="space-y-6"></div>
-        </div>
+        {
+          authed && (
+            <div id="admin-dashboard">
+              <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+                <h1 class="text-3xl font-bold text-blue-900 md:text-4xl">Rattlesnake Training Admin</h1>
+                <form method="post" action="/api/admin/logout">
+                  <button
+                    type="submit"
+                    class="rounded-lg bg-gray-600 px-4 py-2 font-semibold text-white transition-colors hover:bg-gray-700"
+                  >
+                    Log out
+                  </button>
+                </form>
+              </div>
+
+              {loadError && (
+                <p class="mb-6 rounded-lg border-l-4 border-red-600 bg-red-50 p-4 text-red-700" role="alert">
+                  {loadError}
+                </p>
+              )}
+
+              <div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" id="admin-totals">
+                <div class="rounded-lg bg-white p-4 shadow">
+                  <p class="text-sm text-gray-600">Dogs booked</p>
+                  <p class="text-2xl font-bold text-blue-900">{totals.dogs}</p>
+                </div>
+                <div class="rounded-lg bg-white p-4 shadow">
+                  <p class="text-sm text-gray-600">Registrations</p>
+                  <p class="text-2xl font-bold text-blue-900">{totals.registrations}</p>
+                </div>
+                <div class="rounded-lg bg-white p-4 shadow">
+                  <p class="text-sm text-gray-600">Awaiting payment</p>
+                  <p class="text-2xl font-bold text-blue-900">{totals.unpaid}</p>
+                </div>
+                <div class="rounded-lg bg-white p-4 shadow">
+                  <p class="text-sm text-gray-600">Amount outstanding</p>
+                  <p class="text-2xl font-bold text-blue-900">${totals.owed}</p>
+                </div>
+              </div>
+
+              <form method="get" class="mb-6 flex flex-wrap items-end gap-3 rounded-lg bg-white p-6 shadow-md">
+                <div>
+                  <label for="date-filter" class="mb-2 block text-sm font-semibold text-gray-700">
+                    Clinic date
+                  </label>
+                  <select
+                    id="date-filter"
+                    name="date"
+                    class="rounded-lg border border-gray-300 px-4 py-2 focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">All dates</option>
+                    {clinics.map((c) => (
+                      <option value={c.date} selected={c.date === dateFilter}>
+                        {formatFull(c.date)} - {c.location}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <button
+                  type="submit"
+                  class="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white transition-colors hover:bg-blue-700"
+                >
+                  Show
+                </button>
+                <a
+                  href={csvHref}
+                  class="rounded-lg bg-green-600 px-4 py-2 font-semibold text-white transition-colors hover:bg-green-700"
+                >
+                  Download CSV
+                </a>
+              </form>
+
+              <div class="space-y-6" id="bookings-container">
+                {datesShown.map((c) => {
+                  const list = byDate(c.date);
+                  const bookedSlots = slots.filter((s) => bySlot(list, s.value).length > 0);
+                  return (
+                    <div class="rounded-lg bg-white p-6 shadow-md" data-admin-date={c.date}>
+                      <div class="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+                        <h2 class="text-2xl font-bold text-blue-900">
+                          {formatFull(c.date)} - {c.location}
+                        </h2>
+                        <p class="text-sm text-gray-600">
+                          {dogs(list)} dog{dogs(list) === 1 ? "" : "s"} in {bookedSlots.length} of {slots.length} slots
+                        </p>
+                      </div>
+                      {bookedSlots.length === 0 && <p class="py-2 text-sm italic text-gray-500">No bookings yet.</p>}
+                      {bookedSlots.map((s) => {
+                        const slotList = bySlot(list, s.value);
+                        const filled = dogs(slotList);
+                        const statusClass =
+                          filled >= CAPACITY_PER_SLOT
+                            ? "bg-red-100 text-red-700"
+                            : filled >= 3
+                              ? "bg-yellow-100 text-yellow-700"
+                              : "bg-green-100 text-green-700";
+                        return (
+                          <div class="border-t border-gray-200 py-4">
+                            <div class="mb-2 flex items-center justify-between">
+                              <h3 class="text-lg font-semibold text-gray-800">{s.label}</h3>
+                              <span class={`rounded-full px-3 py-1 text-sm font-semibold ${statusClass}`}>
+                                {filled}/{CAPACITY_PER_SLOT} dogs
+                              </span>
+                            </div>
+                            <div class="space-y-2">
+                              {slotList.map((b) => (
+                                <div
+                                  class="flex flex-col gap-3 rounded-lg bg-gray-50 p-3 sm:flex-row sm:items-start sm:justify-between"
+                                  data-booking-id={b.id}
+                                >
+                                  <div class="min-w-0 flex-1">
+                                    <p class="font-semibold text-gray-900">
+                                      {b.ownerName} - {b.dogName}
+                                    </p>
+                                    <p class="break-words text-sm text-gray-600">
+                                      <a class="text-blue-700 hover:underline" href={`mailto:${b.email}`}>
+                                        {b.email}
+                                      </a>{" "}
+                                      | <a class="text-blue-700 hover:underline" href={`tel:${b.phone}`}>{b.phone}</a>
+                                    </p>
+                                    <p class="text-sm text-gray-600">
+                                      {b.numDogs} dog(s) | ${b.numDogs * PRICE_PER_DOG} | {b.paymentMethod}{" "}
+                                      {b.paymentReceived ? (
+                                        <span class="rounded bg-green-100 px-2 py-1 text-xs text-green-700" data-paid>
+                                          Paid
+                                        </span>
+                                      ) : (
+                                        <span class="rounded bg-red-100 px-2 py-1 text-xs text-red-700" data-pending>
+                                          Pending
+                                        </span>
+                                      )}
+                                    </p>
+                                    {b.notes && (
+                                      <p class="mt-1 whitespace-pre-line break-words text-sm italic text-gray-500" data-notes>
+                                        {b.notes}
+                                      </p>
+                                    )}
+                                  </div>
+                                  <div class="flex gap-2">
+                                    <button
+                                      type="button"
+                                      data-action={b.paymentReceived ? "mark-unpaid" : "mark-paid"}
+                                      data-id={b.id}
+                                      class={`rounded px-3 py-2 text-sm transition-colors ${b.paymentReceived ? "bg-gray-200 hover:bg-gray-300" : "bg-green-600 text-white hover:bg-green-700"}`}
+                                    >
+                                      {b.paymentReceived ? "Mark unpaid" : "Mark paid"}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      data-action="cancel"
+                                      data-id={b.id}
+                                      data-confirm={`Cancel ${b.ownerName}'s booking (${b.dogName})? You can restore it later.`}
+                                      class="rounded bg-red-600 px-3 py-2 text-sm text-white transition-colors hover:bg-red-700"
+                                    >
+                                      Cancel
+                                    </button>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {cancelled.length > 0 && (
+                <details class="mt-6 rounded-lg bg-white p-6 shadow-md" id="cancelled-bookings">
+                  <summary class="cursor-pointer text-lg font-semibold text-gray-800">
+                    Cancelled bookings ({cancelled.length})
+                  </summary>
+                  <div class="mt-4 space-y-2">
+                    {cancelled.map((b) => (
+                      <div
+                        class="flex flex-col gap-2 rounded-lg bg-gray-50 p-3 text-gray-600 sm:flex-row sm:items-center sm:justify-between"
+                        data-booking-id={b.id}
+                      >
+                        <p class="min-w-0 break-words">
+                          <span class="font-semibold">
+                            {b.ownerName} - {b.dogName}
+                          </span>{" "}
+                          · {formatFull(b.date)} {findSlot(b.time)?.label} · {b.numDogs} dog(s)
+                        </p>
+                        <button
+                          type="button"
+                          data-action="restore"
+                          data-id={b.id}
+                          class="self-start rounded bg-blue-600 px-3 py-2 text-sm text-white transition-colors hover:bg-blue-700"
+                        >
+                          Restore
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              )}
+
+              <div class="mt-6 rounded-lg bg-white p-6 shadow-md" id="activity-log">
+                <h2 class="mb-4 text-2xl font-bold text-blue-900">Recent activity</h2>
+                {activity.length === 0 ? (
+                  <p class="text-sm italic text-gray-500">No activity yet.</p>
+                ) : (
+                  <ul class="divide-y divide-gray-200 text-sm">
+                    {activity.map((a) => (
+                      <li class="flex flex-wrap justify-between gap-2 py-2">
+                        <span class="text-gray-800">
+                          <strong>{actionLabels[a.action] ?? a.action}</strong>
+                          {a.ownerName && (
+                            <>
+                              {" "}
+                              · {a.ownerName} ({a.dogName})
+                            </>
+                          )}
+                          <span class="text-gray-500"> by {a.actor}</span>
+                        </span>
+                        <time class="tabular-nums text-gray-500" datetime={a.at}>
+                          {fmtTime(a.at)}
+                        </time>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          )
+        }
       </div>
     </section>
   </Container>
+
+  <div
+    id="admin-toast"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed bottom-6 left-1/2 z-50 hidden -translate-x-1/2 rounded-lg px-4 py-3 text-white shadow-lg"
+  >
+  </div>
 </Layout>
 
-<script define:vars={{ bookingsData }}>
-  // Simple password protection (in production, use proper authentication)
-  const ADMIN_PASSWORD = "GoodDog2026"; // Change this to your desired password
-
-  // Initialize bookings from server data
-  let bookings = JSON.parse(JSON.stringify(bookingsData));
-
-  const dateNames = {
-    '2026-03-22': 'March 22, 2026 - Ramona',
-    '2026-04-19': 'April 19, 2026 - Poway',
-    '2026-05-17': 'May 17, 2026 - Ramona',
-    '2026-06-14': 'June 14, 2026 - Poway',
-    '2026-06-28': 'June 28, 2026 - Ramona',
-    '2026-07-19': 'July 19, 2026 - Ramona',
-    '2026-08-16': 'August 16, 2026 - Ramona',
-    '2026-09-13': 'September 13, 2026 - Ramona',
-  };
-
-  const timeSlots = [
-    { time: '8:00 AM', value: '08:00' },
-    { time: '8:30 AM', value: '08:30' },
-    { time: '9:00 AM', value: '09:00' },
-    { time: '9:30 AM', value: '09:30' },
-    { time: '10:00 AM', value: '10:00' },
-    { time: '10:30 AM', value: '10:30' },
-    { time: '11:00 AM', value: '11:00' },
-    { time: '11:30 AM', value: '11:30' },
-    { time: '12:00 PM', value: '12:00' },
-    { time: '12:30 PM', value: '12:30' },
-    { time: '1:00 PM', value: '13:00' },
-    { time: '1:30 PM', value: '13:30' },
-    { time: '2:00 PM', value: '14:00' },
-    { time: '2:30 PM', value: '14:30' },
-    { time: '3:00 PM', value: '15:00' },
-  ];
-
-  // Login handling
-  document.getElementById('login-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const password = document.getElementById('password').value;
-    const errorDiv = document.getElementById('login-error');
-
-    if (password === ADMIN_PASSWORD) {
-      sessionStorage.setItem('admin-authenticated', 'true');
-      document.getElementById('login-section').classList.add('hidden');
-      document.getElementById('admin-dashboard').classList.remove('hidden');
-      renderBookings();
-    } else {
-      errorDiv.textContent = 'Incorrect password';
-      errorDiv.classList.remove('hidden');
-    }
-  });
-
-  // Check if already authenticated
-  if (sessionStorage.getItem('admin-authenticated') === 'true') {
-    document.getElementById('login-section').classList.add('hidden');
-    document.getElementById('admin-dashboard').classList.remove('hidden');
-    renderBookings();
+<script>
+  const toast = document.getElementById("admin-toast")!;
+  function showToast(message: string, kind: "ok" | "error" = "ok") {
+    toast.textContent = message;
+    toast.classList.remove("hidden", "bg-green-700", "bg-red-700");
+    toast.classList.add(kind === "ok" ? "bg-green-700" : "bg-red-700");
+    window.setTimeout(() => toast.classList.add("hidden"), 4000);
   }
 
-  // Logout function
-  window.logout = function() {
-    sessionStorage.removeItem('admin-authenticated');
-    location.reload();
+  // Show a message carried over from before the last reload.
+  try {
+    const pending = sessionStorage.getItem("admin-toast");
+    if (pending) {
+      sessionStorage.removeItem("admin-toast");
+      showToast(pending);
+    }
+  } catch {
+    /* storage unavailable */
+  }
+
+  const done: Record<string, string> = {
+    "mark-paid": "Marked as paid.",
+    "mark-unpaid": "Marked as unpaid.",
+    cancel: "Booking cancelled. You can restore it from Cancelled bookings.",
+    restore: "Booking restored.",
   };
 
-  // Date filter handling
-  document.getElementById('date-filter').addEventListener('change', () => {
-    renderBookings();
-  });
+  document.addEventListener("click", async (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-action]");
+    if (!btn) return;
+    const { action, id, confirm: question } = btn.dataset;
+    if (!action || !id) return;
+    if (question && !window.confirm(question)) return;
 
-  // Render bookings
-  function renderBookings() {
-    const container = document.getElementById('bookings-container');
-    const selectedDate = document.getElementById('date-filter').value;
-    container.innerHTML = '';
-
-    const datesToShow = selectedDate ? [selectedDate] : Object.keys(bookings);
-
-    datesToShow.forEach(date => {
-      if (!bookings[date]) return;
-
-      const dateSection = document.createElement('div');
-      dateSection.className = 'bg-white rounded-lg shadow-md p-6';
-      
-      let html = `
-        <h2 class="text-2xl font-bold text-blue-900 mb-4">${dateNames[date] || date}</h2>
-      `;
-
-      timeSlots.forEach(slot => {
-        const slotBookings = bookings[date][slot.value] || [];
-        const count = slotBookings.length;
-        const statusClass = count >= 5 ? 'bg-red-100 text-red-700' : count >= 3 ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700';
-
-        html += `
-          <div class="border-t border-gray-200 py-4">
-            <div class="flex justify-between items-center mb-2">
-              <h3 class="text-lg font-semibold text-gray-800">${slot.time}</h3>
-              <span class="text-sm px-3 py-1 rounded-full font-semibold ${statusClass}">
-                ${count}/5 slots filled
-              </span>
-            </div>
-        `;
-
-        if (slotBookings.length > 0) {
-          html += `<div class="space-y-2">`;
-          slotBookings.forEach((booking, index) => {
-            const paymentBadge = booking.paymentReceived 
-              ? '<span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">Paid</span>'
-              : '<span class="text-xs bg-red-100 text-red-700 px-2 py-1 rounded">Pending</span>';
-            
-            html += `
-              <div class="bg-gray-50 p-3 rounded-lg flex justify-between items-start">
-                <div class="flex-1">
-                  <p class="font-semibold text-gray-900">${booking.ownerName} - ${booking.dogName}</p>
-                  <p class="text-sm text-gray-600">${booking.email} | ${booking.phone}</p>
-                  <p class="text-sm text-gray-600">${booking.numDogs} dog(s) | ${booking.paymentMethod} ${paymentBadge}</p>
-                  ${booking.notes ? `<p class="text-sm text-gray-500 italic mt-1">${booking.notes}</p>` : ''}
-                </div>
-                <div class="flex gap-2">
-                  <button
-                    onclick="togglePayment('${date}', '${slot.value}', ${index})"
-                    class="text-sm px-3 py-1 ${booking.paymentReceived ? 'bg-gray-200 hover:bg-gray-300' : 'bg-green-500 hover:bg-green-600 text-white'} rounded transition-colors"
-                  >
-                    ${booking.paymentReceived ? 'Unpaid' : 'Mark Paid'}
-                  </button>
-                  <button
-                    onclick="removeBooking('${date}', '${slot.value}', ${index})"
-                    class="text-sm px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded transition-colors"
-                  >
-                    Remove
-                  </button>
-                </div>
-              </div>
-            `;
-          });
-          html += `</div>`;
-        } else {
-          html += `<p class="text-sm text-gray-500 italic">No bookings for this time slot</p>`;
-        }
-
-        html += `</div>`;
+    btn.disabled = true;
+    try {
+      const res = await fetch(`/api/admin/bookings/${encodeURIComponent(id)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
       });
-
-      dateSection.innerHTML = html;
-      container.appendChild(dateSection);
-    });
-  }
-
-  // Toggle payment status
-  window.togglePayment = function(date, time, index) {
-    if (bookings[date] && bookings[date][time] && bookings[date][time][index]) {
-      bookings[date][time][index].paymentReceived = !bookings[date][time][index].paymentReceived;
-      saveBookings();
-      renderBookings();
-    }
-  };
-
-  // Remove booking
-  window.removeBooking = function(date, time, index) {
-    if (confirm('Are you sure you want to remove this booking?')) {
-      if (bookings[date] && bookings[date][time]) {
-        bookings[date][time].splice(index, 1);
-        saveBookings();
-        renderBookings();
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        location.reload();
+        return;
       }
+      if (!res.ok) throw new Error(data.error || "The change wasn't saved.");
+      try {
+        sessionStorage.setItem("admin-toast", done[action] ?? "Saved.");
+      } catch {
+        /* storage unavailable */
+      }
+      location.reload();
+    } catch (err) {
+      btn.disabled = false;
+      showToast(err instanceof Error ? err.message : "The change wasn't saved.", "error");
     }
-  };
-
-  // Save bookings (in production, this would send to an API)
-  function saveBookings() {
-    localStorage.setItem('rattlesnake-bookings', JSON.stringify(bookings));
-    console.log('Bookings saved:', bookings);
-    alert('Changes saved! Note: In production, this would save to a database.');
-  }
-
-  // Load bookings from localStorage if available
-  const savedBookings = localStorage.getItem('rattlesnake-bookings');
-  if (savedBookings) {
-    bookings = JSON.parse(savedBookings);
-  }
-
-  // Refresh data
-  window.refreshData = function() {
-    location.reload();
-  };
-
-  // Download CSV
-  window.downloadCSV = function() {
-    let csv = 'Date,Time,Owner Name,Dog Name,Email,Phone,Number of Dogs,Payment Method,Payment Status,Notes\n';
-    
-    Object.keys(bookings).forEach(date => {
-      Object.keys(bookings[date]).forEach(time => {
-        const slotBookings = bookings[date][time];
-        slotBookings.forEach(booking => {
-          const timeSlot = timeSlots.find(t => t.value === time);
-          csv += `"${dateNames[date]}","${timeSlot?.time || time}","${booking.ownerName}","${booking.dogName}","${booking.email}","${booking.phone}","${booking.numDogs}","${booking.paymentMethod}","${booking.paymentReceived ? 'Paid' : 'Pending'}","${booking.notes || ''}"\n`;
-        });
-      });
-    });
-
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `rattlesnake-bookings-${new Date().toISOString().split('T')[0]}.csv`;
-    a.click();
-    window.URL.revokeObjectURL(url);
-  };
+  });
 </script>
-</Layout>

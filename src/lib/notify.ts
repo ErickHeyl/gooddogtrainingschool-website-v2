@@ -1,0 +1,87 @@
+import type { Booking } from "./bookings";
+import { env } from "./env";
+import { PRICE_PER_DOG, findClinic, findSlot, formatFull } from "../data/clinics";
+
+const VENMO = "Lynne-Moore-16";
+const PAYPAL = "gooddogtrainingschool@gmail.com";
+
+export function describeBooking(b: Booking) {
+  return {
+    when: `${formatFull(b.date)} at ${findSlot(b.time)?.label ?? b.time}`,
+    location: findClinic(b.date)?.location ?? "",
+    amount: b.numDogs * PRICE_PER_DOG,
+  };
+}
+
+function customerEmail(b: Booking): { subject: string; text: string } {
+  const d = describeBooking(b);
+  const pay =
+    b.paymentMethod === "venmo"
+      ? `Pay $${d.amount} by Venmo to @${VENMO}:\nhttps://venmo.com/${VENMO}?txn=pay&amount=${d.amount}`
+      : `Pay $${d.amount} by PayPal to ${PAYPAL}.`;
+  return {
+    subject: `Rattlesnake avoidance clinic: ${d.when}`,
+    text: [
+      `Hi ${b.ownerName},`,
+      ``,
+      `We've reserved your spot for rattlesnake avoidance training.`,
+      ``,
+      `Date and time: ${d.when}`,
+      `Location: ${d.location}`,
+      `Dog: ${b.dogName} (${b.numDogs} dog${b.numDogs > 1 ? "s" : ""})`,
+      ``,
+      pay,
+      ``,
+      `Your spot is confirmed once payment is received.`,
+      ``,
+      `Good Dog Training School`,
+    ].join("\n"),
+  };
+}
+
+function adminEmail(b: Booking): { subject: string; text: string } {
+  const d = describeBooking(b);
+  return {
+    subject: `New registration: ${b.ownerName} / ${b.dogName}, ${d.when}`,
+    text: [
+      `${d.when}, ${d.location}`,
+      `Owner: ${b.ownerName}`,
+      `Dog: ${b.dogName} (${b.numDogs})`,
+      `Email: ${b.email}`,
+      `Phone: ${b.phone}`,
+      `Payment: ${b.paymentMethod}, $${d.amount}`,
+      b.notes ? `Notes: ${b.notes}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  };
+}
+
+async function send(to: string, msg: { subject: string; text: string }, replyTo?: string) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env("RESEND_API_KEY")}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: env("NOTIFY_FROM"), to: [to], subject: msg.subject, text: msg.text, reply_to: replyTo }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error(`Resend responded ${res.status}`);
+}
+
+/**
+ * Email the customer and the school. Never throws: a failed email must not lose a booking.
+ * Returns whether the customer email was sent, so the page can tell them honestly.
+ */
+export async function sendBookingEmails(b: Booking): Promise<{ customerEmailSent: boolean }> {
+  if (!env("RESEND_API_KEY") || !env("NOTIFY_FROM")) {
+    console.info(`[notify] Email not configured; skipped confirmation for booking ${b.id}`);
+    return { customerEmailSent: false };
+  }
+  const admin = env("ADMIN_NOTIFY_EMAIL");
+  const [customer, adminResult] = await Promise.allSettled([
+    send(b.email, customerEmail(b), admin),
+    admin ? send(admin, adminEmail(b), b.email) : Promise.resolve(),
+  ]);
+  if (customer.status === "rejected") console.error(`[notify] customer email failed for ${b.id}:`, customer.reason);
+  if (adminResult.status === "rejected") console.error(`[notify] admin email failed for ${b.id}:`, adminResult.reason);
+  return { customerEmailSent: customer.status === "fulfilled" };
+}

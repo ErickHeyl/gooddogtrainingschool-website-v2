@@ -21,8 +21,39 @@ export const clinics: Clinic[] = [
 ];
 
 export const PRICE_PER_DOG = 100;
-export const FIRST_SLOT = "8:00 AM";
-export const LAST_SLOT = "3:00 PM";
+/** Dogs per time slot. */
+export const CAPACITY_PER_SLOT = 5;
+export const MAX_DOGS_PER_BOOKING = 5;
+
+export interface Slot {
+  value: string; // "08:00"
+  label: string; // "8:00 AM"
+}
+
+export const slots: Slot[] = [
+  "08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
+  "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00",
+].map((value) => {
+  const [h, m] = value.split(":").map(Number);
+  const label = `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+  return { value, label };
+});
+
+export const FIRST_SLOT = slots[0].label;
+export const LAST_SLOT = slots[slots.length - 1].label;
+
+export const findClinic = (date: string) => clinics.find((c) => c.date === date);
+export const findSlot = (value: string) => slots.find((s) => s.value === value);
+
+/** "March 22, 2026" */
+export function formatFull(iso: string): string {
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
 
 const TZ = "America/Los_Angeles";
 
