@@ -1,0 +1,65 @@
+---
+import Container from "@components/container.astro";
+import Layout from "@layouts/Layout.astro";
+import Breadcrumbs from "@components/breadcrumbs.astro";
+import { business } from "../data/business";
+// Plain-language summary of what this site actually does. Have the client review before launch.
+---
+
+<Layout
+  title="Privacy"
+  description="What Good Dog Training School collects through this website: registration and contact details you send us, and anonymous visit counts with no cookies."
+>
+  <Container>
+    <section class="mx-auto max-w-3xl py-16">
+      <div class="mb-6"><Breadcrumbs items={[{ label: "Privacy", href: "/privacy/" }]} /></div>
+      <h1 class="mb-6 text-4xl font-bold text-blue-900">Privacy</h1>
+      <div class="space-y-8 text-lg leading-relaxed text-gray-700">
+        <section>
+          <h2 class="mb-2 text-2xl font-bold text-blue-900">What we collect</h2>
+          <ul class="list-disc space-y-2 pl-6">
+            <li>
+              <strong>Rattlesnake clinic registrations:</strong> your name, your dog's name, email, phone, number of dogs,
+              notes, payment method, and your chosen date and time.
+            </li>
+            <li><strong>Contact form messages:</strong> your name, email, optional phone number and your message.</li>
+            <li>
+              <strong>Visit statistics:</strong> anonymous page-view counts through Vercel Web Analytics. It doesn't use
+              cookies and doesn't identify you.
+            </li>
+          </ul>
+        </section>
+        <section>
+          <h2 class="mb-2 text-2xl font-bold text-blue-900">How we use it</h2>
+          <p>
+            Only to run your registration or answer your message: confirming your time slot, sending payment
+            instructions and clinic details, and contacting you if something changes. We don't sell or share your
+            details for marketing.
+          </p>
+        </section>
+        <section>
+          <h2 class="mb-2 text-2xl font-bold text-blue-900">Payments</h2>
+          <p>
+            We don't take card details on this site. Payments go through Venmo or PayPal, which have their own privacy
+            policies.
+          </p>
+        </section>
+        <section>
+          <h2 class="mb-2 text-2xl font-bold text-blue-900">Cookies</h2>
+          <p>
+            Visitors don't get any cookies. The only cookie this site sets is a login cookie for the school's staff
+            admin page.
+          </p>
+        </section>
+        <section>
+          <h2 class="mb-2 text-2xl font-bold text-blue-900">Questions or removal requests</h2>
+          <p>
+            To see, correct or delete your details, email
+            <a href={`mailto:${business.email}`} class="font-semibold text-blue-700 underline hover:text-blue-900 break-all">{business.email}</a>
+            or call <a href={`tel:${business.phone.tel}`} class="font-semibold text-blue-700 hover:text-blue-900">{business.phone.display}</a>.
+          </p>
+        </section>
+      </div>
+    </section>
+  </Container>
+</Layout>

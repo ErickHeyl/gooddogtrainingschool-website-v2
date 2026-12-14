@@ -4,6 +4,8 @@ import Container from "@components/container.astro";
 import { adminConfig, isAdmin } from "../lib/auth";
 import { getDb } from "../lib/db";
 import { listAudit, listBookings, type AuditEntry, type Booking } from "../lib/bookings";
+import { listInquiries, type Inquiry } from "../lib/inquiries";
+import { CONTACT_TOPICS } from "../lib/validation";
 import { CAPACITY_PER_SLOT, PRICE_PER_DOG, clinics, findSlot, formatFull, slots } from "../data/clinics";
 
 // Rendered on the server for every request: data never ships in the page for logged-out visitors.
@@ -25,12 +27,14 @@ const loginErrors: Record<string, string> = {
 
 let bookings: Booking[] = [];
 let activity: AuditEntry[] = [];
+let inquiries: Inquiry[] = [];
 let loadError = "";
 if (authed) {
   try {
     const db = await getDb();
     bookings = await listBookings(db, { date: dateFilter || undefined });
     activity = await listAudit(db, 25);
+    inquiries = await listInquiries(db, 50);
   } catch (err) {
     console.error("[rattlesnake-admin]", err);
     loadError = "Couldn't load bookings from the database. Refresh to try again.";
@@ -60,7 +64,10 @@ const actionLabels: Record<string, string> = {
   "booking.restored": "Restored",
   "admin.login": "Admin logged in",
   "admin.login_failed": "Failed login attempt",
+  "inquiry.handled": "Inquiry marked handled",
+  "inquiry.reopened": "Inquiry reopened",
 };
+const openInquiries = inquiries.filter((q) => !q.handled).length;
 const fmtTime = (iso: string) =>
   new Date(iso).toLocaleString("en-US", {
     timeZone: "America/Los_Angeles",
@@ -318,6 +325,52 @@ const csvHref = `/api/admin/export.csv${dateFilter ? `?date=${dateFilter}` : ""}
                 </details>
               )}
 
+              <div class="mt-6 rounded-lg bg-white p-6 shadow-md" id="inquiries">
+                <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 class="text-2xl font-bold text-blue-900">Contact form messages</h2>
+                  <p class="text-sm text-gray-600">{openInquiries} need a reply</p>
+                </div>
+                {inquiries.length === 0 ? (
+                  <p class="text-sm italic text-gray-600">No messages yet. They appear here when someone uses the contact form.</p>
+                ) : (
+                  <ul class="space-y-3">
+                    {inquiries.map((q) => (
+                      <li
+                        class:list={["rounded-lg p-4", q.handled ? "bg-gray-50 text-gray-600" : "border-l-4 border-blue-600 bg-blue-50"]}
+                        data-inquiry-id={q.id}
+                      >
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                          <div class="min-w-0 flex-1">
+                            <p class="font-semibold text-gray-900">
+                              {q.name} · {CONTACT_TOPICS[q.topic]}
+                              {q.handled && <span class="ml-2 rounded bg-green-100 px-2 py-0.5 text-xs text-green-800">Handled</span>}
+                            </p>
+                            <p class="break-words text-sm">
+                              <a class="text-blue-700 hover:underline" href={`mailto:${q.email}`}>{q.email}</a>
+                              {q.phone && (
+                                <>
+                                  {" "}| <a class="text-blue-700 hover:underline" href={`tel:${q.phone}`}>{q.phone}</a>
+                                </>
+                              )}{" "}
+                              · <time datetime={q.createdAt}>{fmtTime(q.createdAt)}</time>
+                            </p>
+                            <p class="mt-2 whitespace-pre-line break-words text-gray-800" data-message>{q.message}</p>
+                          </div>
+                          <button
+                            type="button"
+                            data-inquiry-action={q.handled ? "reopen" : "handled"}
+                            data-id={q.id}
+                            class={`self-start rounded px-3 py-2 text-sm transition-colors ${q.handled ? "bg-gray-200 hover:bg-gray-300" : "bg-green-700 text-white hover:bg-green-800"}`}
+                          >
+                            {q.handled ? "Reopen" : "Mark handled"}
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
               <div class="mt-6 rounded-lg bg-white p-6 shadow-md" id="activity-log">
                 <h2 class="mb-4 text-2xl font-bold text-blue-900">Recent activity</h2>
                 {activity.length === 0 ? (
@@ -387,16 +440,21 @@ const csvHref = `/api/admin/export.csv${dateFilter ? `?date=${dateFilter}` : ""}
     restore: "Booking restored.",
   };
 
+  done.handled = "Message marked as handled.";
+  done.reopen = "Message reopened.";
+
   document.addEventListener("click", async (e) => {
-    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-action]");
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-action], button[data-inquiry-action]");
     if (!btn) return;
-    const { action, id, confirm: question } = btn.dataset;
+    const { id, confirm: question } = btn.dataset;
+    const action = btn.dataset.action ?? btn.dataset.inquiryAction;
+    const endpoint = btn.dataset.action ? "bookings" : "inquiries";
     if (!action || !id) return;
     if (question && !window.confirm(question)) return;
 
     btn.disabled = true;
     try {
-      const res = await fetch(`/api/admin/bookings/${encodeURIComponent(id)}`, {
+      const res = await fetch(`/api/admin/${endpoint}/${encodeURIComponent(id)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action }),

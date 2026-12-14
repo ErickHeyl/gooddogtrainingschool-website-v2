@@ -1,0 +1,35 @@
+---
+import Container from "@components/container.astro";
+import Layout from "@layouts/Layout.astro";
+import { business } from "../data/business";
+---
+
+<Layout
+  title="Message Sent"
+  description="Thanks for contacting Good Dog Training School. We'll reply by email soon. You can also call us about classes, private lessons or rattlesnake clinics."
+  noindex
+>
+  <Container>
+    <section class="mx-auto max-w-2xl py-16 text-center">
+      <div class="mb-4 text-6xl text-green-700" aria-hidden="true">✓</div>
+      <h1 class="mb-4 text-4xl font-bold text-blue-900">Thanks, we got your message</h1>
+      <p class="mb-8 text-lg text-gray-700">
+        We usually reply by email within a day. If it's urgent, call us at
+        <a href={`tel:${business.phone.tel}`} class="font-semibold text-blue-700 hover:text-blue-900">{business.phone.display}</a>.
+      </p>
+      <div class="flex flex-col justify-center gap-4 sm:flex-row">
+        <a
+          href="/rattlesnake-avoidance/"
+          data-track="register_click"
+          data-track-location="thank_you"
+          class="rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-blue-700"
+        >
+          See rattlesnake clinic dates
+        </a>
+        <a href="/" class="rounded-lg border-2 border-blue-600 px-6 py-3 font-semibold text-blue-700 transition-colors hover:bg-blue-50">
+          Back to home
+        </a>
+      </div>
+    </section>
+  </Container>
+</Layout>

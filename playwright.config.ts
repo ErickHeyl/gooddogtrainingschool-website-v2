@@ -31,6 +31,7 @@ export default defineConfig({
       PGLITE_DIR: "memory://",
       ALLOW_PAST_DATES: "true",
       BOOKING_RATE_LIMIT: "1000",
+      CONTACT_RATE_LIMIT: "1000",
       E2E: "true",
       ADMIN_PASSWORD_HASH: passwordHash,
       SESSION_SECRET: randomBytes(32).toString("base64url"),

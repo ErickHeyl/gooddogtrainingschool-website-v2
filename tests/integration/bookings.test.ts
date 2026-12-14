@@ -135,6 +135,19 @@ describe("admin changes", () => {
   });
 });
 
+describe("contact inquiries", () => {
+  it("saves, lists newest first, and records handled changes in the activity log", async () => {
+    const { createInquiry, listInquiries, setInquiryHandled } = await import("../../src/lib/inquiries");
+    const a = await createInquiry(db, { name: "A", email: "a@example.com", phone: "", topic: "other", message: "First message here" });
+    await new Promise((r) => setTimeout(r, 5));
+    const b = await createInquiry(db, { name: "B", email: "b@example.com", phone: "", topic: "rattlesnake", message: "Second message here" });
+    expect((await listInquiries(db)).map((q) => q.id)).toEqual([b.id, a.id]);
+    expect((await setInquiryHandled(db, a.id, true, "admin"))?.handled).toBe(true);
+    expect(await setInquiryHandled(db, "missing", true, "admin")).toBeUndefined();
+    expect((await listAudit(db))[0].action).toBe("inquiry.handled");
+  });
+});
+
 describe("rate limiting", () => {
   it("counts events per key within the window", async () => {
     await recordEvent(db, "login:1.2.3.4");

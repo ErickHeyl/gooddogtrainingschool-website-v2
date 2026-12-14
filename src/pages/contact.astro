@@ -4,6 +4,7 @@ import Container from "@components/container.astro";
 import Layout from "@layouts/Layout.astro";
 import { Image } from "astro:assets";
 import Breadcrumbs from "@components/breadcrumbs.astro";
+import ContactForm from "@components/contact-form.astro";
 import trainerWithSmallDog from "../assets/pictures/trainer-with-small-dog.jpg";
 ---
 
@@ -61,6 +62,10 @@ import trainerWithSmallDog from "../assets/pictures/trainer-with-small-dog.jpg";
             />
           </div>
         </div>
+        <div class="mb-12">
+          <ContactForm />
+        </div>
+
         <div class="grid md:grid-cols-2 gap-8">
           <div>
             <h2 class="text-2xl font-bold text-blue-900 mb-6">Get In Touch</h2>

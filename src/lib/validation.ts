@@ -56,3 +56,51 @@ export function parseBooking(body: unknown): { ok: true; data: BookingInput } | 
   }
   return { ok: false, errors };
 }
+
+export const CONTACT_TOPICS = {
+  "group-classes": "Group classes",
+  "private-lessons": "Private lessons",
+  rattlesnake: "Rattlesnake avoidance",
+  other: "Something else",
+} as const;
+export type ContactTopic = keyof typeof CONTACT_TOPICS;
+
+export const contactSchema = z.object({
+  name: cleaned(100, "Your name"),
+  email: z
+    .string({ required_error: "Email is required" })
+    .trim()
+    .toLowerCase()
+    .max(254)
+    .email("Enter a valid email address"),
+  phone: z
+    .string()
+    .optional()
+    .default("")
+    .transform((s) => s.trim())
+    .refine(
+      (s) => s === "" || (/^[\d\s()+.\-x]+$/i.test(s) && (s.match(/\d/g)?.length ?? 0) >= 10 && s.length <= 30),
+      "Enter a phone number with area code, or leave it blank",
+    ),
+  topic: z.enum(Object.keys(CONTACT_TOPICS) as [ContactTopic, ...ContactTopic[]], {
+    errorMap: () => ({ message: "Choose what you're asking about" }),
+  }),
+  message: z
+    .string({ required_error: "Message is required" })
+    .transform((s) => s.replace(CONTROL, "").trim())
+    .pipe(z.string().min(10, "Tell us a little more (at least 10 characters)").max(3000, "Keep your message under 3000 characters")),
+});
+
+export type ContactInput = z.infer<typeof contactSchema>;
+export type ContactErrors = Partial<Record<keyof ContactInput, string>>;
+
+export function parseContact(body: unknown): { ok: true; data: ContactInput } | { ok: false; errors: ContactErrors } {
+  const result = contactSchema.safeParse(body);
+  if (result.success) return { ok: true, data: result.data };
+  const errors: ContactErrors = {};
+  for (const issue of result.error.issues) {
+    const key = issue.path[0] as keyof ContactInput;
+    if (key && !errors[key]) errors[key] = issue.message;
+  }
+  return { ok: false, errors };
+}

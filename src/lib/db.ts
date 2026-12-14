@@ -41,6 +41,18 @@ CREATE TABLE IF NOT EXISTS audit_log (
 );
 CREATE INDEX IF NOT EXISTS audit_log_at_idx ON audit_log (at DESC);
 
+CREATE TABLE IF NOT EXISTS inquiries (
+  id          TEXT PRIMARY KEY,
+  name        TEXT NOT NULL,
+  email       TEXT NOT NULL,
+  phone       TEXT NOT NULL DEFAULT '',
+  topic       TEXT NOT NULL,
+  message     TEXT NOT NULL,
+  handled     BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS inquiries_created_idx ON inquiries (created_at DESC);
+
 CREATE TABLE IF NOT EXISTS rate_events (
   key TEXT NOT NULL,
   at  TIMESTAMPTZ NOT NULL DEFAULT now()

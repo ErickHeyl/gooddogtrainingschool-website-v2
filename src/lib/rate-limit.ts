@@ -31,4 +31,11 @@ export const LIMITS = {
     },
     windowSeconds: 60 * 60,
   },
+  contact: {
+    // Contact-form messages per connection per hour.
+    get max() {
+      return Number(env("CONTACT_RATE_LIMIT")) || 5;
+    },
+    windowSeconds: 60 * 60,
+  },
 };

@@ -1,0 +1,158 @@
+---
+// Contact form. Posts to /api/contact; works without JavaScript (server redirects),
+// and with JavaScript shows field errors inline and goes to /thank-you on success.
+import { CONTACT_TOPICS } from "../lib/validation";
+
+const error = Astro.url.searchParams.get("error");
+const serverMessage =
+  error === "busy"
+    ? "You've sent several messages already. Please call or email us directly."
+    : error
+      ? "Please check the form and try again. Every field except phone is required."
+      : "";
+const input =
+  "w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-transparent focus:ring-2 focus:ring-blue-500";
+---
+
+<form
+  id="contact-form"
+  method="post"
+  action="/api/contact"
+  class="space-y-5 rounded-lg bg-white p-6 shadow-lg md:p-8"
+  novalidate
+>
+  <h2 class="text-2xl font-bold text-blue-900">Send us a message</h2>
+  <p class="text-gray-600">We usually reply within a day. Fields marked * are required.</p>
+
+  <div
+    id="contact-error"
+    role="alert"
+    class:list={["rounded border-l-4 border-red-600 bg-red-50 p-4 text-red-700", !serverMessage && "hidden"]}
+  >
+    {serverMessage}
+  </div>
+
+  <div class="grid gap-5 md:grid-cols-2">
+    <div>
+      <label for="contact-name" class="mb-2 block text-sm font-semibold text-gray-700">
+        Your name <span class="text-red-700" aria-hidden="true">*</span>
+      </label>
+      <input id="contact-name" name="name" type="text" required maxlength="100" autocomplete="name" class={input} />
+      <p class="mt-1 hidden text-sm text-red-700" data-error-for="name"></p>
+    </div>
+    <div>
+      <label for="contact-email" class="mb-2 block text-sm font-semibold text-gray-700">
+        Email <span class="text-red-700" aria-hidden="true">*</span>
+      </label>
+      <input id="contact-email" name="email" type="email" required maxlength="254" autocomplete="email" class={input} />
+      <p class="mt-1 hidden text-sm text-red-700" data-error-for="email"></p>
+    </div>
+    <div>
+      <label for="contact-phone" class="mb-2 block text-sm font-semibold text-gray-700">Phone (optional)</label>
+      <input id="contact-phone" name="phone" type="tel" maxlength="30" autocomplete="tel" class={input} />
+      <p class="mt-1 hidden text-sm text-red-700" data-error-for="phone"></p>
+    </div>
+    <div>
+      <label for="contact-topic" class="mb-2 block text-sm font-semibold text-gray-700">
+        What's it about? <span class="text-red-700" aria-hidden="true">*</span>
+      </label>
+      <select id="contact-topic" name="topic" required class={input}>
+        <option value="">Choose one</option>
+        {Object.entries(CONTACT_TOPICS).map(([value, label]) => <option value={value}>{label}</option>)}
+      </select>
+      <p class="mt-1 hidden text-sm text-red-700" data-error-for="topic"></p>
+    </div>
+  </div>
+
+  <div>
+    <label for="contact-message" class="mb-2 block text-sm font-semibold text-gray-700">
+      Message <span class="text-red-700" aria-hidden="true">*</span>
+    </label>
+    <textarea
+      id="contact-message"
+      name="message"
+      rows="5"
+      required
+      minlength="10"
+      maxlength="3000"
+      class={input}
+      placeholder="Tell us about your dog and what you'd like help with."></textarea>
+    <p class="mt-1 hidden text-sm text-red-700" data-error-for="message"></p>
+  </div>
+
+  <!-- Spam trap: hidden from people -->
+  <div class="hidden" aria-hidden="true">
+    <label for="contact-website">Website</label>
+    <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <button
+    type="submit"
+    class="w-full rounded-lg bg-blue-600 px-6 py-4 text-lg font-bold text-white transition-colors hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60 md:w-auto"
+  >
+    Send message
+  </button>
+</form>
+
+<script>
+  import { track } from "../lib/analytics";
+
+  const form = document.getElementById("contact-form") as HTMLFormElement | null;
+  const banner = document.getElementById("contact-error")!;
+
+  function clearErrors() {
+    form!.querySelectorAll<HTMLElement>("[data-error-for]").forEach((el) => {
+      el.textContent = "";
+      el.classList.add("hidden");
+    });
+    form!.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+    banner.textContent = "";
+    banner.classList.add("hidden");
+  }
+
+  function showErrors(message: string, fields: Record<string, string> = {}) {
+    banner.textContent = message;
+    banner.classList.remove("hidden");
+    let first: HTMLElement | null = null;
+    for (const [name, msg] of Object.entries(fields)) {
+      const err = form!.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+      const field = form!.querySelector<HTMLElement>(`[name="${name}"]`);
+      if (err) {
+        err.textContent = msg;
+        err.classList.remove("hidden");
+      }
+      if (field) {
+        field.setAttribute("aria-invalid", "true");
+        first ??= field;
+      }
+    }
+    (first ?? banner).scrollIntoView({ behavior: "smooth", block: "center" });
+    first?.focus({ preventScroll: true });
+  }
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    clearErrors();
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    button.disabled = true;
+    button.textContent = "Sending…";
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(form).entries())),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        track("contact_submitted", { topic: String(new FormData(form).get("topic") ?? "") });
+        window.location.assign("/thank-you/");
+        return;
+      }
+      showErrors(data.error || "Your message wasn't sent. Please try again.", data.fields);
+    } catch {
+      showErrors("We couldn't reach the server, so your message wasn't sent. Check your connection, or call us.");
+    }
+    button.disabled = false;
+    button.textContent = "Send message";
+  });
+</script>

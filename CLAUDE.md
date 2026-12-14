@@ -15,6 +15,7 @@ Astro 5 + Tailwind site for Good Dog Training School (San Diego dog training and
 - `npm run test:e2e`: Playwright, desktop + mobile, runs on installed Microsoft Edge (includes axe accessibility
   and SEO metadata checks in `tests/e2e/seo-a11y.spec.ts`)
 - `node scripts/make-images.mjs`: regenerate share images and favicons
+- `npm run check:live -- <https url>`: post-deploy HTTPS, headers and smoke checks
 - `npm run hash-password -- "<password>"`: generate admin env vars
 
 ## Design
@@ -34,3 +35,7 @@ and its "Do not generate" list. If a request conflicts with DESIGN.md, ask befor
 - Public endpoints must never return names, emails or phone numbers. `/api/availability` returns counts only.
 - Render user-entered text with Astro expressions or `textContent`/escaping, never raw `innerHTML`.
 - Admin endpoints must check `isAdmin(ctx.cookies)`; admin changes must write to `audit_log`.
+- Contact form: `/api/contact` saves to `inquiries` first, then emails. It must keep working without JavaScript.
+- Security headers live in `src/lib/security-headers.ts` and are mirrored in `vercel.json` (unit test enforces it).
+  Don't add outside script hosts to the CSP; analytics loads same-origin.
+- Analytics: only through `src/lib/analytics.ts` (`track()` / `data-track` attributes). No cookies.

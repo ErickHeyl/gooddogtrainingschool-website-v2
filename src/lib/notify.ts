@@ -1,4 +1,6 @@
 import type { Booking } from "./bookings";
+import type { Inquiry } from "./inquiries";
+import { CONTACT_TOPICS } from "./validation";
 import { env } from "./env";
 import { PRICE_PER_DOG, findClinic, findSlot, formatFull } from "../data/clinics";
 
@@ -97,4 +99,41 @@ export async function sendBookingEmails(b: Booking): Promise<{ customerEmailSent
   if (customer.status === "rejected") console.error(`[notify] customer email failed for ${b.id}:`, customer.reason);
   if (adminResult.status === "rejected") console.error(`[notify] admin email failed for ${b.id}:`, adminResult.reason);
   return { customerEmailSent: customer.status === "fulfilled" };
+}
+
+/**
+ * Forward a contact-form inquiry to the school. Never throws; the inquiry is already saved.
+ * Reply-To is the visitor, so the school can answer straight from their inbox.
+ */
+export async function sendInquiryEmail(q: Inquiry): Promise<{ sent: boolean }> {
+  const to = env("ADMIN_NOTIFY_EMAIL");
+  if (!env("RESEND_API_KEY") || !env("NOTIFY_FROM") || !to) {
+    console.info(`[notify] Email not configured; inquiry ${q.id} saved for the admin page`);
+    return { sent: false };
+  }
+  try {
+    await send(
+      to,
+      {
+        subject: `Website inquiry: ${CONTACT_TOPICS[q.topic]} from ${q.name}`,
+        text: [
+          `Name: ${q.name}`,
+          `Email: ${q.email}`,
+          q.phone ? `Phone: ${q.phone}` : "",
+          `Topic: ${CONTACT_TOPICS[q.topic]}`,
+          "",
+          q.message,
+          "",
+          "Reply to this email to answer them directly.",
+        ]
+          .filter((l, i, a) => l !== "" || a[i - 1] !== "")
+          .join("\n"),
+      },
+      q.email,
+    );
+    return { sent: true };
+  } catch (err) {
+    console.error(`[notify] inquiry email failed for ${q.id}:`, err);
+    return { sent: false };
+  }
 }

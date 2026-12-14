@@ -80,6 +80,10 @@ const imageURL = absoluteUrl(image);
       <slot />
     </main>
     <Footer />
+    <script>
+      import { initClickTracking } from "../lib/analytics";
+      initClickTracking();
+    </script>
     <style is:global>
       body {
         color: #1a1a1a;

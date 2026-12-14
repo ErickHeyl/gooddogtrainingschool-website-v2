@@ -14,12 +14,14 @@ for (const [k, v] of Object.entries(fileEnv)) process.env[k] ??= v;
 export default defineConfig({
   site: "https://gooddogtrainingschool.com",
   // Pages are static by default; API routes and the admin page opt in with `export const prerender = false`.
-  adapter: vercel(),
+  // Web Analytics is cookieless; enable it in the Vercel dashboard too. Only in production builds:
+  // there it loads from this site (/_vercel/insights); in dev it would pull a debug script from a CDN.
+  adapter: vercel({ webAnalytics: { enabled: process.argv.includes("build") } }),
   // Dev-only toolbar; off for automated tests so it doesn't add elements to the page.
   devToolbar: { enabled: process.env.E2E !== "true" },
   integrations: [
     tailwind(),
-    sitemap({ filter: (page) => !page.includes("/rattlesnake-admin") }),
+    sitemap({ filter: (page) => !/\/(rattlesnake-admin|thank-you)\//.test(page) }),
     icon(),
   ],
   vite: {

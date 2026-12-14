@@ -9,6 +9,7 @@ const PAGES = [
   "/rattlesnake-avoidance/",
   "/register/",
   "/contact/",
+  "/privacy/",
 ];
 
 test.describe("search metadata", () => {
